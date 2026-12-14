@@ -273,7 +273,7 @@ const DEFAULT_SETTINGS = {
   contact_hours: 'Mon - Sat: 08:00 AM - 05:00 PM BST (Bhutan Standard Time)',
   contact_hours_weekdays: 'Mon - Sat: 08:00 AM - 05:00 PM BST',
   contact_hours_sunday: 'Sunday: Closed for Sangha Retreat & Puja',
-  contact_map_url: 'https://maps.google.com',
+  contact_map_url: 'https://maps.google.com/maps?q=Gelephu,Bhutan&t=&z=13&ie=UTF8&iwloc=&output=embed',
   contact_seat_name: 'Drodul Phendey Ling Monastic Foundation',
   contact_seat_address: 'Gelephu Mindfulness City, Bhutan',
   contact_seat_pobox: 'Post Box # 31101, Gelephu General Post Office',

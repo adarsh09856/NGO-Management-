@@ -44,6 +44,11 @@ api.interceptors.response.use(
     const originalRequest = error.config;
     const currentPath = window.location.pathname;
     const isAuthRoute = currentPath.includes('/login') || currentPath.includes('/register') || currentPath === '/';
+    const isProtectedRoute =
+      currentPath.startsWith('/admin') ||
+      currentPath.startsWith('/dashboard') ||
+      currentPath.startsWith('/portal') ||
+      currentPath.startsWith('/profile');
 
     // Only attempt refresh for 401 errors on non-auth routes, and only once per request
     if (
@@ -51,17 +56,20 @@ api.interceptors.response.use(
       error.response.status === 401 &&
       !originalRequest._retry &&
       !isAuthRoute &&
+      !originalRequest.url.includes('/auth/me') &&
       !originalRequest.url.includes('/auth/refresh') &&
       !originalRequest.url.includes('/auth/login')
     ) {
       const refreshToken = localStorage.getItem('dpl_refresh');
 
       if (!refreshToken) {
-        // No refresh token at all — log out
+        // No refresh token at all — only redirect if on a protected route
         localStorage.removeItem('dpl_token');
         localStorage.removeItem('dpl_user');
-        const isAdminPath = window.location.pathname.startsWith('/admin');
-        window.location.href = isAdminPath ? '/admin/login' : '/login?expired=1';
+        if (isProtectedRoute) {
+          const isAdminPath = currentPath.startsWith('/admin');
+          window.location.href = isAdminPath ? '/admin/login' : '/login?expired=1';
+        }
         return Promise.reject(error);
       }
 
