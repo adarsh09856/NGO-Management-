@@ -6,24 +6,26 @@ import api from '../../services/api';
 
 export default function About() {
   const [settings, setSettings] = useState({
-    about_tibetan_eyebrow: '༄༅། །དྲོ་བདུལ་ཕན་བདེ་གླིང་དགོན་པའི་ལོ་རྒྱུས། • Sacred Monastic Heritage',
+    about_tibetan_eyebrow: '༄༅། །དྲོ་བདུལ་ཕན་བདེ་གླིང་དགོན་པའི་ལོ་རྒྱུས། • Gelephu Mindfulness City, Bhutan',
     about_page_title: 'About Drodul Phendey Ling Foundation',
-    about_page_subtitle: 'Established in the tranquil Himalayan foothills of Gelephu, Sarpang Dzongkhag, Bhutan, to nurture authentic Buddha Dharma, train monk scholars, and build the historic 108ft Great Druk Wangyel Peace Stupa.',
-    about_pillar_1_title: 'Sacred Lineage & Vision',
-    about_pillar_1_desc: 'Rooted in authentic Vajrayana and Mahayana traditions, our mission is to cultivate universal compassion, wisdom, and an enlightened sanctuary where monastic and lay practitioners realize inner peace.',
-    about_pillar_2_title: 'Shedra Monastic University',
-    about_pillar_2_desc: 'Providing 350+ enrolled monks with full residential scholarships, classical Tibetan linguistics, Abhidharma, Madhyamaka philosophy, debate epistemics, and contemplative solitary retreats.',
-    about_pillar_3_title: 'Great Peace Stupa',
-    about_pillar_3_desc: 'The monumental 108-foot Great Druk Wangyel Peace Stupa serves as a beacon of harmony, housing sacred relic chambers, 108 stone-carved prayer wheels, and pacifying discord for all beings.',
-    about_leader_pill: 'Monastic Leadership',
-    about_leader_heading: 'Venerable Spiritual Guidance',
-    about_leader_name: 'Khenpo Tashi Dorji',
-    about_leader_title: 'Abbot & Principal of Shedra Academy',
-    about_leader_bio: 'Having completed nine years of rigorous Shedra curriculum and traditional solitary mountain retreat, Khenpo Rinpoche oversees the monastic training, sacred stupa construction, and philanthropic welfare programs in Gelephu, Bhutan.',
-    about_leader_blessing: 'May every stone carved for this Stupa, every mantra chanted in this Shedra, bring peace to a troubled world.',
+    about_page_subtitle: 'Drodul Phendey Ling Foundation is a Buddhist charitable and spiritual organisation established in Bhutan, dedicated to preserving Buddhist philosophy, supporting the monastic community, and building the 37-metre Great Stupa in Gelephu Mindfulness City.',
+    about_pillar_1_title: 'Our Vision',
+    about_pillar_1_desc: 'To preserve the precious teachings of the Buddha and inspire a world founded on wisdom, compassion, peace and harmony.',
+    about_pillar_2_title: 'Shedra and Buddhist Education',
+    about_pillar_2_desc: 'Through the Shedra and monastic learning activities, Drodul Phendey Ling supports the study of Buddhist philosophy, scriptures, traditional teachings, and spiritual practice.',
+    about_pillar_3_title: 'The Great Stupa (37 Metres High)',
+    about_pillar_3_desc: 'Located in Gelephu Mindfulness City, Bhutan, the Great Stupa stands 37 metres high—a lasting monument of peace, compassion, and enlightened wisdom.',
+    about_leader_pill: 'Foundation Leadership',
+    about_leader_heading: 'Spiritual Protector & Chairman',
+    about_leader_name: 'Khenpo Yonten Phuntsho Rinpoche',
+    about_leader_title: 'Chairman of Drodul Phendey Ling Foundation',
+    about_leader_bio: 'Under his leadership, the Foundation continues to advance its spiritual vision through Buddhist education, religious activities and the development of meaningful projects. Guided by Spiritual Protector Ven. Lama Tshewang Dorje Rinpoche, Secretary Lopon. Dorje Nima, Treasurer Lopon. Karma, and Project Engineer Mr. Jamyang.',
+    about_leader_blessing: 'May the precious teachings of the Buddha flourish throughout the world. May all sentient beings be free from suffering and its causes. May peace, happiness and harmony prevail everywhere.',
     about_leader_image: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80',
-    about_leader_cta_text: 'Contact Abbot Office',
+    about_leader_cta_text: 'Connect With Foundation',
     about_leader_cta_link: '/contact',
+    about_prophecy_title: 'The Prophecy of H.E. Polo Khen Rinpoche',
+    about_prophecy_body: 'H.E. Polo Khen Rinpoche Thupten Kunga Gyaltsen (c. 1896–1970) foresaw the Dudul Stupa in Gelephu, southern Bhutan—associated with purifying obstacles and bringing peace, happiness and harmony to Bhutan and the world. Passed down through the late Khenpo Karpo (1934–2017) to Ven. Lama Tshewang Dorje Rinpoche, this prophecy forms the spiritual inspiration behind the Great Stupa Project in Gelephu Mindfulness City, Bhutan.',
     about_statutory_badge: 'Official Accreditation',
     about_statutory_title: 'Statutory Trust & Accountability',
     about_statutory_desc: 'Drodul Phendey Ling Foundation operates in strict accordance with the Religious Organizations Act of the Kingdom of Bhutan. Our accounts are audited annually by certified independent chartered accountants and submitted to statutory regulatory authorities.'
@@ -177,12 +179,45 @@ export default function About() {
                 to={settings.about_leader_cta_link || '/contact'}
                 className="monastic-gold-btn px-6 py-3 rounded-full font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-md"
               >
-                <span>{settings.about_leader_cta_text || 'Contact Abbot Office'}</span>
+                <span>{settings.about_leader_cta_text || 'Connect With Foundation'}</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#070A12]" />
               </Link>
             </div>
           </div>
         </div>
+
+        {/* Foundation Leadership Directory */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-gray-200/70 text-xs">
+          <div className="p-3 rounded-xl bg-white/70 border border-gray-200">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Chairman</p>
+            <p className="font-bold text-[#0F172A] mt-0.5">Khenpo Yonten Phuntsho Rinpoche</p>
+          </div>
+          <div className="p-3 rounded-xl bg-white/70 border border-gray-200">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Secretary</p>
+            <p className="font-bold text-[#0F172A] mt-0.5">Lopon. Dorje Nima</p>
+          </div>
+          <div className="p-3 rounded-xl bg-white/70 border border-gray-200">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Treasurer</p>
+            <p className="font-bold text-[#0F172A] mt-0.5">Lopon. Karma</p>
+          </div>
+          <div className="p-3 rounded-xl bg-white/70 border border-gray-200">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Project Engineer</p>
+            <p className="font-bold text-[#0F172A] mt-0.5">Mr. Jamyang</p>
+          </div>
+        </div>
+      </div>
+
+      {/* 3.5 The Prophecy of H.E. Polo Khen Rinpoche */}
+      <div className="glass-luxury-card rounded-3xl p-8 sm:p-12 border border-[#D4AF37]/30 shadow-xl max-w-5xl mx-auto space-y-4">
+        <div className="flex items-center gap-2">
+          <Compass className="w-5 h-5 text-amber-700" />
+          <h2 className="font-serif-brand font-bold text-xl sm:text-2xl text-[#0F172A]">
+            {settings.about_prophecy_title || 'The Prophecy of H.E. Polo Khen Rinpoche'}
+          </h2>
+        </div>
+        <p className="text-xs sm:text-sm text-gray-700 leading-relaxed font-light">
+          {settings.about_prophecy_body || 'H.E. Polo Khen Rinpoche Thupten Kunga Gyaltsen (c. 1896–1970) foresaw the Dudul Stupa in Gelephu, southern Bhutan—associated with purifying obstacles and bringing peace, happiness and harmony to Bhutan and the world. Passed down through the late Khenpo Karpo (1934–2017) to Ven. Lama Tshewang Dorje Rinpoche, this prophecy forms the spiritual inspiration behind the Great Stupa Project in Gelephu Mindfulness City, Bhutan.'}
+        </p>
       </div>
 
       {/* 4. Statutory Recognition & Bhutan Government Registration */}

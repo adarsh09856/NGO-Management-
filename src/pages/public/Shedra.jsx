@@ -8,6 +8,7 @@ import {
 import SectionEditBadge from '../../components/SectionEditBadge';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import MONK_ROSTER_2026 from '../../constants/monkRoster2026';
 
 export default function Shedra() {
   const { success, error } = useToast();
@@ -29,6 +30,7 @@ export default function Shedra() {
   const [inquiryPhone, setInquiryPhone] = useState('');
   const [inquiryMessage, setInquiryMessage] = useState('');
   const [inquirySubmitting, setInquirySubmitting] = useState(false);
+  const [rosterSearch, setRosterSearch] = useState('');
 
   const [settings, setSettings] = useState({
     shedra_hero_badge: 'Center for Advanced Buddhist Epistemology & Scholastic Studies',
@@ -629,6 +631,85 @@ export default function Shedra() {
               )}
             </button>
           </form>
+        </div>
+      </section>
+
+      {/* 2026 Detailed List of Lamas, Teachers & Monks */}
+      <section className="glass-panel rounded-3xl p-6 sm:p-10 border border-[#D4AF37]/40 shadow-xl space-y-6 relative">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-4">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#721C24]">
+              Drodul Phendey Ling Foundation • 2026 Sangha Roll
+            </span>
+            <h2 className="font-serif-brand font-bold text-xl sm:text-2xl text-[#0F172A]">
+              Detailed List of Lamas, Teachers and Monks ({MONK_ROSTER_2026.length})
+            </h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Official 2026 monastic directory with English and Dzongkha/Tibetan titles.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={rosterSearch}
+                onChange={(e) => setRosterSearch(e.target.value)}
+                placeholder="Search name, Dzongkhag, role..."
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 bg-white text-xs focus:ring-1 focus:ring-[#D4AF37] focus:outline-none"
+              />
+            </div>
+            <SectionEditBadge
+              sectionKey="shedra-hero"
+              label="Manage Monks"
+              studioHref="/admin/monks"
+              position="relative top-0 right-0"
+            />
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#0F172A] text-[#D4AF37] uppercase tracking-wider text-[11px]">
+              <tr>
+                <th className="py-3 px-3 rounded-tl-xl">No.</th>
+                <th className="py-3 px-3">Name</th>
+                <th className="py-3 px-3">Designation</th>
+                <th className="py-3 px-3">Village / Gewog</th>
+                <th className="py-3 px-3 rounded-tr-xl">Dzongkhag</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200 bg-white">
+              {MONK_ROSTER_2026.filter((m) => {
+                if (!rosterSearch.trim()) return true;
+                const q = rosterSearch.toLowerCase();
+                return (
+                  m.name.toLowerCase().includes(q) ||
+                  m.nameDz.includes(rosterSearch) ||
+                  m.designation.toLowerCase().includes(q) ||
+                  m.village.toLowerCase().includes(q) ||
+                  m.gewog.toLowerCase().includes(q) ||
+                  m.dzongkhag.toLowerCase().includes(q)
+                );
+              }).map((m) => (
+                <tr key={m.no} className="hover:bg-amber-50/40 transition-colors">
+                  <td className="py-2.5 px-3 font-mono font-bold text-gray-500">{m.no}</td>
+                  <td className="py-2.5 px-3">
+                    <div className="font-bold text-[#0F172A]">{m.name}</div>
+                    <div className="text-[11px] text-[#721C24] font-tibetan">{m.nameDz}</div>
+                  </td>
+                  <td className="py-2.5 px-3">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-50 text-[#721C24] border border-amber-200 font-semibold text-[11px]">
+                      {m.designation}
+                    </span>
+                    <div className="text-[10px] text-gray-500 mt-0.5 font-tibetan">{m.designationDz}</div>
+                  </td>
+                  <td className="py-2.5 px-3 text-gray-700">{m.village}, {m.gewog}</td>
+                  <td className="py-2.5 px-3 text-gray-700 font-medium">{m.dzongkhag}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </div>

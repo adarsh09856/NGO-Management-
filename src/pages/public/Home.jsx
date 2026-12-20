@@ -28,13 +28,13 @@ export default function Home() {
 
   // Live Settings State from DB
   const [liveSettings, setLiveSettings] = useState({
-    home_hero_title: 'BUILDING A SACRED LEGACY OF PEACE & WISDOM',
-    home_hero_subtitle: 'Constructing the monumental 108ft Great Druk Wangyel Peace Stupa, expanding the Shedra Monastic University, and preserving authentic Buddha Dharma for global harmony in Gelephu, Bhutan.',
+    home_hero_title: 'A SACRED VISION FOR PEACE, WISDOM AND COMPASSION',
+    home_hero_subtitle: 'Rooted in the timeless teachings of the Buddha and the spiritual heritage of Bhutan, Drodul Phendey Ling Foundation is dedicated to preserving and promoting the Dharma, nurturing wisdom and compassion, and creating meaningful opportunities for the benefit of all sentient beings.',
     home_hero_image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1800&q=85',
-    home_hero_cta_text: 'OFFER DANA / DONATE',
+    home_hero_cta_text: 'SUPPORT OUR MISSION',
     home_hero_cta_link: '/donate',
-    home_about_title: 'From Sacred Lineage to Global World Peace',
-    home_about_description: 'Nestled in the tranquil Himalayan foothills of Gelephu, Bhutan, Drodul Phendey Ling Foundation brings together revered Buddhist masters, dedicated monk scholars, and international patrons to preserve centuries-old Tibetan Buddhist heritage and complete the historic Great Druk Wangyel Peace Stupa.'
+    home_about_title: 'Our Foundation & Sacred Vision',
+    home_about_description: 'Drodul Phendey Ling Foundation is a Buddhist foundation established in Gelephu Mindfulness City, Bhutan. Guided by Chairman Khenpo Yonten Phuntsho Rinpoche and Spiritual Protector Ven. Lama Tshewang Dorje Rinpoche, the Foundation works to preserve the Dharma, support Buddhist education, and complete the 37-metre Great Stupa.'
   });
 
   const navigate = useNavigate();
