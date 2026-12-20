@@ -77,18 +77,18 @@ export default function Navbar({ onOpenDonate }) {
     English: {
       home: 'HOME',
       about: 'ABOUT US',
-      activities: 'BUDDHIST ACTIVITIES',
-      learning: 'DHARMA LIBRARY',
+      activities: 'ACTIVITIES',
+      learning: 'LIBRARY',
       blog: 'ARTICLES',
       gallery: 'GALLERY',
-      contact: 'CONTACT US',
+      contact: 'CONTACT',
       login: 'Sign In',
       register: 'Join Portal',
       donate: 'SUPPORT US',
       prayer: 'Prayers & Ceremonies',
       news: 'NEWS & UPDATES',
       monkPortal: 'Shedra Monk Portal',
-      shedra: 'SHEDRA & MONKS'
+      shedra: 'SHEDRA'
     },
     Dzongkha: {
       home: 'གདོང་ཤོག',
@@ -220,16 +220,16 @@ export default function Navbar({ onOpenDonate }) {
       )}
 
       {/* 2. MAIN HEADER & BRAND */}
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-8 py-2 sm:py-3.5 flex items-center justify-between gap-2 lg:gap-4">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 sm:py-3.5 flex items-center justify-between gap-2 lg:gap-6">
         {/* Brand Crest & Logo */}
-        <Link to="/" className="flex items-center space-x-2 sm:space-x-3.5 group min-w-0 flex-1 lg:flex-initial">
-          <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#1A0B0E] via-[#4A0E17] to-[#1A0B0E] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg ring-2 ring-[#D4AF37]/20 group-hover:scale-105 group-hover:border-amber-300 transition-all flex-shrink-0">
-            <span className="text-[#D4AF37] text-base sm:text-2xl font-serif font-bold group-hover:rotate-180 transition-transform duration-700">
+        <Link to="/" className="flex items-center space-x-2 sm:space-x-3 group min-w-0 flex-1 lg:flex-initial lg:flex-shrink-0">
+          <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#1A0B0E] via-[#4A0E17] to-[#1A0B0E] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg ring-2 ring-[#D4AF37]/20 group-hover:scale-105 group-hover:border-amber-300 transition-all flex-shrink-0">
+            <span className="text-[#D4AF37] text-base sm:text-xl font-serif font-bold group-hover:rotate-180 transition-transform duration-700">
               ☸
             </span>
           </div>
           <div className="min-w-0">
-            <h1 className="font-serif-brand font-bold text-[11px] xs:text-xs sm:text-base xl:text-base 2xl:text-lg text-[#0F172A] tracking-wider leading-tight truncate group-hover:text-[#721C24] transition-colors">
+            <h1 className="font-serif-brand font-bold text-[11px] xs:text-xs sm:text-sm xl:text-base text-[#0F172A] tracking-wider leading-tight truncate group-hover:text-[#721C24] transition-colors">
               DRODUL PHENDEY LING
             </h1>
             <p className="hidden xs:block text-[8px] sm:text-[10px] text-amber-700 font-semibold tracking-wider font-tibetan truncate">
@@ -238,8 +238,8 @@ export default function Navbar({ onOpenDonate }) {
           </div>
         </Link>
 
-        {/* Desktop Navigation Links (Device-friendly auto-adjusting responsive flex layout) */}
-        <nav className="hidden lg:flex items-center space-x-2 xl:space-x-5 2xl:space-x-7 text-[11px] xl:text-xs font-bold text-[#1E293B] tracking-wide uppercase flex-1 justify-center min-w-0">
+        {/* Desktop Navigation Links (Clean spacing, zero overlap across all desktop widths) */}
+        <nav className="hidden lg:flex items-center gap-3.5 xl:gap-6 text-[11px] xl:text-xs font-bold text-[#1E293B] tracking-wide uppercase flex-1 justify-center min-w-0">
           {/* HOME */}
           <Link
             to="/"
