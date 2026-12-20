@@ -8,6 +8,7 @@ import SectionEditBadge from '../../components/SectionEditBadge';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { useCurrency } from '../../context/CurrencyContext';
+import { ANNUAL_CEREMONIES_2026, PRAYER_RITUAL_SERVICES_2026 } from '../../constants/ceremoniesAndRituals2026';
 
 export default function PrayerRequest() {
   const { currency, currencySymbol } = useCurrency();
@@ -797,6 +798,134 @@ export default function PrayerRequest() {
           </form>
         </div>
       )}
+
+      {/* Annual Religious Ceremonies & Shedra Prayer/Ritual Services Catalogue */}
+      {(() => {
+        let ceremonies = ANNUAL_CEREMONIES_2026;
+        let rituals = PRAYER_RITUAL_SERVICES_2026;
+        try {
+          if (gatewaySettings.annual_ceremonies_json) {
+            const parsed = JSON.parse(gatewaySettings.annual_ceremonies_json);
+            if (Array.isArray(parsed) && parsed.length > 0) ceremonies = parsed;
+          }
+        } catch (_) {}
+        try {
+          if (gatewaySettings.prayer_ritual_services_json) {
+            const parsed = JSON.parse(gatewaySettings.prayer_ritual_services_json);
+            if (Array.isArray(parsed) && parsed.length > 0) rituals = parsed;
+          }
+        } catch (_) {}
+
+        const selectOffering = (label, amountNu) => {
+          setPrayerType(label);
+          setOfferingAmount(Number(amountNu) || 0);
+          setIntentionText((prev) => prev || `Offering for ${label}`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        return (
+          <div className="space-y-10 pt-4">
+            {/* 1. Annual Religious Ceremonies */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-8 border border-[#D4AF37]/40 shadow-lg space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-200 pb-4">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#721C24]">Tibetan Lunar Calendar</span>
+                  <h2 className="font-serif-brand font-bold text-xl sm:text-2xl text-[#0F172A]">
+                    Annual Religious Ceremonies & Ritual Offerings
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-0.5">All dates follow the Tibetan lunar calendar • Amounts in Bhutanese Ngultrum (Nu.)</p>
+                </div>
+                <SectionEditBadge sectionKey="prayer-pujas" label="Edit Ceremonies" studioHref="/admin/pages/prayers#ceremonies" position="relative top-0 right-0" />
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#0F172A] text-[#D4AF37] uppercase tracking-wider text-[11px]">
+                    <tr>
+                      <th className="py-3 px-3 rounded-tl-xl">#</th>
+                      <th className="py-3 px-3">Tibetan Lunar Date</th>
+                      <th className="py-3 px-3">Ceremony</th>
+                      <th className="py-3 px-3 text-right">Amount (Nu.)</th>
+                      <th className="py-3 px-3 text-right rounded-tr-xl">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200 bg-white">
+                    {ceremonies.map((c, idx) => (
+                      <tr key={idx} className="hover:bg-amber-50/40 transition-colors">
+                        <td className="py-2.5 px-3 font-mono font-bold text-gray-500">{c.no || idx + 1}</td>
+                        <td className="py-2.5 px-3 font-medium text-gray-700 whitespace-nowrap">{c.lunarDate}</td>
+                        <td className="py-2.5 px-3">
+                          <div className="font-bold text-[#0F172A]">{c.nameEn}</div>
+                          {c.nameZh && <div className="text-[11px] text-gray-500">{c.nameZh}</div>}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#721C24] whitespace-nowrap">
+                          Nu. {Number(c.amountNu || 0).toLocaleString()}
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => selectOffering(`${c.nameEn} (${c.lunarDate})`, c.amountNu)}
+                            className="px-2.5 py-1 rounded-lg bg-[#721C24] hover:bg-[#8B2E24] text-white text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            Offer / Select
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* 2. Shedra Prayer & Ritual Services */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-8 border border-[#D4AF37]/40 shadow-lg space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-200 pb-4">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#721C24]">Drodul Phendey Ling Shedra</span>
+                  <h2 className="font-serif-brand font-bold text-xl sm:text-2xl text-[#0F172A]">
+                    Prayer & Ritual Services Price List
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-0.5">Select any recitation tier below to pre-fill your prayer dedication above.</p>
+                </div>
+                <SectionEditBadge sectionKey="prayer-pujas" label="Edit Ritual Services" studioHref="/admin/pages/prayers#rituals" position="relative top-0 right-0" />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {rituals.map((r, idx) => (
+                  <div key={idx} className="p-4 rounded-2xl bg-white border border-gray-200 hover:border-[#D4AF37] transition-all flex flex-col justify-between gap-3 shadow-xs">
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 text-[#721C24] border border-amber-200">
+                          #{r.no || idx + 1}
+                        </span>
+                        <span className="font-tibetan text-sm text-[#721C24] font-semibold text-right">{r.tibetan}</span>
+                      </div>
+                      <h3 className="font-bold text-sm text-[#0F172A] mt-2">{r.nameEn}</h3>
+                      {r.nameZh && <p className="text-[11px] text-gray-500 mt-0.5">{r.nameZh}</p>}
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-gray-100">
+                      {(r.tiers || []).map((t, tIdx) => (
+                        <button
+                          key={tIdx}
+                          type="button"
+                          onClick={() => selectOffering(`${r.nameEn} — ${t.quantity}`, t.priceNu)}
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-[#721C24] hover:text-white border border-slate-200 text-[11px] transition-all flex items-center gap-1.5 cursor-pointer group"
+                        >
+                          <span className="font-medium">{t.quantity}</span>
+                          <span className="font-mono font-bold text-[#721C24] group-hover:text-[#D4AF37]">
+                            Nu. {Number(t.priceNu || 0).toLocaleString()}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        );
+      })()}
     </div>
   );
 }

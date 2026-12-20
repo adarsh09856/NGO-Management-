@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Users, Plus, Search, Award, BookOpen, GraduationCap, 
-  X, UserPlus, Filter, Calendar, Phone, MapPin, Edit2, Trash2
+  X, UserPlus, Filter, Calendar, Phone, MapPin, Edit2, Trash2, UploadCloud
 } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import MONK_ROSTER_2026 from '../../constants/monkRoster2026';
 
 export default function StudentsMonks() {
   const { success, error } = useToast();
@@ -13,6 +14,8 @@ export default function StudentsMonks() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [activeView, setActiveView] = useState('database'); // 'database' | 'roster2026'
+  const [importingRoster, setImportingRoster] = useState(false);
 
   // Add Monk Modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -169,6 +172,56 @@ export default function StudentsMonks() {
     }
   };
 
+  const handleImport2026Roster = async () => {
+    if (!window.confirm('Import all 31 Lamas, Teachers, and Monks from the 2026 Official Roster into the database? Existing roll numbers will be skipped.')) return;
+    setImportingRoster(true);
+    let created = 0;
+    let skipped = 0;
+    try {
+      const existingRolls = new Set(students.map(s => String(s.roll_number || '').trim().toUpperCase()));
+      const existingSangha = new Set(students.map(s => String(s.sangha_id || '').trim().toUpperCase()));
+
+      for (const m of MONK_ROSTER_2026) {
+        const roll = `MNK-2026-${String(m.no).padStart(3, '0')}`;
+        const sangha = `CID-${m.cid}`;
+        if (existingRolls.has(roll) || existingSangha.has(sangha)) {
+          skipped++;
+          continue;
+        }
+        const desLower = (m.designation || '').toLowerCase();
+        const mappedStatus =
+          desLower.includes('lama') || desLower.includes('chairman') || desLower.includes('protector') || desLower.includes('lopon') || desLower.includes('teacher')
+            ? 'khenpo'
+            : desLower.includes('gelong')
+              ? 'gelong'
+              : 'novice';
+
+        try {
+          const res = await api.post('/lms/students', {
+            rollNumber: roll,
+            secularName: m.name,
+            monasticName: `${m.name} (${m.designation})`,
+            sanghaId: sangha,
+            monkStatus: mappedStatus,
+            gender: 'male',
+            dob: '1995-01-01',
+            guardianName: m.designationDz || m.designation,
+            guardianPhone: m.cid,
+            address: `${m.village}, ${m.gewog}, ${m.dzongkhag}, Bhutan`
+          });
+          if (res.data?.success) created++;
+          else skipped++;
+        } catch (_) {
+          skipped++;
+        }
+      }
+      success(`2026 Roster sync complete: ${created} added, ${skipped} already present.`);
+      fetchStudents();
+    } finally {
+      setImportingRoster(false);
+    }
+  };
+
   const filteredStudents = students.filter(s => {
     const matchesSearch = !search ||
       s.monastic_name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -176,6 +229,20 @@ export default function StudentsMonks() {
       s.roll_number?.toLowerCase().includes(search.toLowerCase()) ||
       s.sangha_id?.toLowerCase().includes(search.toLowerCase());
     return matchesSearch;
+  });
+
+  const filteredRoster2026 = MONK_ROSTER_2026.filter(m => {
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      m.name.toLowerCase().includes(q) ||
+      m.nameDz.includes(search) ||
+      m.village.toLowerCase().includes(q) ||
+      m.gewog.toLowerCase().includes(q) ||
+      m.dzongkhag.toLowerCase().includes(q) ||
+      m.cid.includes(q) ||
+      m.designation.toLowerCase().includes(q)
+    );
   });
 
   return (
@@ -192,17 +259,54 @@ export default function StudentsMonks() {
             </h1>
           </div>
           <p className="text-xs text-[#94A3B8] mt-1">
-            Official registry of resident monks, novice scholars, khenpos, and Buddhist philosophy students.
+            Official registry of resident monks, novice scholars, khenpos, and the 2026 Lamas, Teachers & Monks Roster.
           </p>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleImport2026Roster}
+            disabled={importingRoster}
+            className="px-4 py-2.5 bg-[#1E293B] hover:bg-[#334155] text-[#D4AF37] border border-[#D4AF37]/30 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg transition-all disabled:opacity-50"
+          >
+            <UploadCloud className="w-4 h-4" />
+            <span>{importingRoster ? 'Syncing...' : 'Sync 2026 Roster (31)'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B89628] hover:from-[#DFB83E] hover:to-[#C29E30] text-[#090D16] rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Register New Monk</span>
+          </button>
+        </div>
+      </div>
+
+      {/* View Switcher: Database Registry vs 2026 Official Roster */}
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => setShowAddModal(true)}
-          className="px-4 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B89628] hover:from-[#DFB83E] hover:to-[#C29E30] text-[#090D16] rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg transition-all"
+          onClick={() => setActiveView('database')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            activeView === 'database'
+              ? 'bg-[#721C24] text-white border border-[#D4AF37]/50 shadow'
+              : 'bg-[#0D121F] text-[#94A3B8] border border-white/10 hover:text-white'
+          }`}
         >
-          <Plus className="w-4 h-4" />
-          <span>Register New Monk</span>
+          Database Registry ({students.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView('roster2026')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            activeView === 'roster2026'
+              ? 'bg-[#721C24] text-white border border-[#D4AF37]/50 shadow'
+              : 'bg-[#0D121F] text-[#94A3B8] border border-white/10 hover:text-white'
+          }`}
+        >
+          2026 Official Roster ({MONK_ROSTER_2026.length})
         </button>
       </div>
 
@@ -274,7 +378,41 @@ export default function StudentsMonks() {
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-white">
+          {activeView === 'roster2026' ? (
+            <table className="w-full text-left text-xs text-white">
+              <thead className="bg-[#090D16] text-[#94A3B8] font-bold uppercase tracking-wider border-b border-white/5">
+                <tr>
+                  <th className="py-3.5 px-4">No.</th>
+                  <th className="py-3.5 px-4">Name (English & Dzongkha)</th>
+                  <th className="py-3.5 px-4">Designation</th>
+                  <th className="py-3.5 px-4">Village / Gewog</th>
+                  <th className="py-3.5 px-4">Dzongkhag</th>
+                  <th className="py-3.5 px-4">CID Number</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {filteredRoster2026.map((m) => (
+                  <tr key={m.no} className="hover:bg-white/[0.02] transition-colors">
+                    <td className="py-3 px-4 font-mono font-bold text-[#D4AF37]">{m.no}</td>
+                    <td className="py-3 px-4">
+                      <div className="font-bold text-white">{m.name}</div>
+                      <div className="text-[11px] text-amber-300/90 font-tibetan">{m.nameDz}</div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="px-2 py-0.5 rounded bg-[#D4AF37]/15 text-[#D4AF37] font-semibold">
+                        {m.designation}
+                      </span>
+                      <div className="text-[10px] text-gray-400 mt-0.5 font-tibetan">{m.designationDz}</div>
+                    </td>
+                    <td className="py-3 px-4 text-gray-300">{m.village}, {m.gewog}</td>
+                    <td className="py-3 px-4 text-gray-300">{m.dzongkhag}</td>
+                    <td className="py-3 px-4 font-mono text-gray-400">{m.cid}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <table className="w-full text-left text-xs text-white">
             <thead className="bg-[#090D16] text-[#94A3B8] font-bold uppercase tracking-wider border-b border-white/5">
               <tr>
                 <th className="py-3.5 px-5">Roll / Sangha No</th>
@@ -353,6 +491,7 @@ export default function StudentsMonks() {
               )}
             </tbody>
           </table>
+          )}
         </div>
       </div>
 

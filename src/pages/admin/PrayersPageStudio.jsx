@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Save, RefreshCw, Sparkles, Image, CheckCircle2, ArrowRight,
-  ExternalLink, Flame, Heart, Shield, Clock, ChevronRight, UploadCloud
+  ExternalLink, Flame, Heart, Shield, Clock, ChevronRight, UploadCloud,
+  Calendar, BookOpen, Plus, Trash2
 } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import { ANNUAL_CEREMONIES_2026, PRAYER_RITUAL_SERVICES_2026 } from '../../constants/ceremoniesAndRituals2026';
 
 export default function PrayersPageStudio() {
   const { success, error } = useToast();
@@ -55,6 +57,10 @@ export default function PrayersPageStudio() {
     prayer_schedule_morning: '05:30 AM - 07:30 AM: Morning Sang Offering & Mahakala Repelling',
     prayer_schedule_evening: '05:00 PM - 07:00 PM: 108 Butter Lamp Illumination & Tara Dharani',
     prayer_schedule_lunar: '10th & 25th Lunar Days: Grand Guru Rinpoche & Dakini Tsog Offerings',
+
+    // 5 & 6. Annual Ceremonies & Ritual Services JSON
+    annual_ceremonies_json: JSON.stringify(ANNUAL_CEREMONIES_2026),
+    prayer_ritual_services_json: JSON.stringify(PRAYER_RITUAL_SERVICES_2026),
   });
 
   useEffect(() => {
@@ -100,7 +106,30 @@ export default function PrayersPageStudio() {
     { id: 'butterlamps', label: '2. 108 Butter Lamps Tiers', icon: Flame },
     { id: 'pujas', label: '3. Puja Categories', icon: Heart },
     { id: 'schedule', label: '4. Shrine Daily Schedule', icon: Clock },
+    { id: 'ceremonies', label: '5. Annual Ceremonies', icon: Calendar },
+    { id: 'rituals', label: '6. Prayer & Ritual Services', icon: BookOpen },
   ];
+
+  const ceremoniesList = (() => {
+    try {
+      const parsed = JSON.parse(form.annual_ceremonies_json || '[]');
+      return Array.isArray(parsed) ? parsed : ANNUAL_CEREMONIES_2026;
+    } catch {
+      return ANNUAL_CEREMONIES_2026;
+    }
+  })();
+
+  const ritualsList = (() => {
+    try {
+      const parsed = JSON.parse(form.prayer_ritual_services_json || '[]');
+      return Array.isArray(parsed) ? parsed : PRAYER_RITUAL_SERVICES_2026;
+    } catch {
+      return PRAYER_RITUAL_SERVICES_2026;
+    }
+  })();
+
+  const updateCeremonies = (next) => handleChange('annual_ceremonies_json', JSON.stringify(next));
+  const updateRituals = (next) => handleChange('prayer_ritual_services_json', JSON.stringify(next));
 
   if (loading) {
     return (
@@ -477,6 +506,268 @@ export default function PrayersPageStudio() {
                   className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:ring-1 focus:ring-[#D4AF37] focus:outline-none"
                 />
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: ANNUAL RELIGIOUS CEREMONIES */}
+        {activeTab === 'ceremonies' && (
+          <div className="space-y-5 animate-fadeIn">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-[#0F172A] font-serif-brand">Annual Religious Ceremonies & Ritual Offerings ({ceremoniesList.length})</h3>
+                <p className="text-xs text-gray-500">Manage Tibetan Lunar Date ceremonies, Chinese translations, and offering amounts (Nu.).</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateCeremonies(ANNUAL_CEREMONIES_2026);
+                    success('Loaded official 11 Annual Ceremonies (2026)');
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition-colors cursor-pointer"
+                >
+                  Load Official 2026 Defaults
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextNo = ceremoniesList.length + 1;
+                    updateCeremonies([...ceremoniesList, { no: nextNo, lunarDate: '', nameEn: '', nameZh: '', amountNu: 11000 }]);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#721C24] text-white text-xs font-bold hover:bg-[#8B2E24] flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Ceremony</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {ceremoniesList.map((c, idx) => (
+                <div key={idx} className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                  <div className="md:col-span-1 text-xs font-mono font-bold text-gray-500">#{idx + 1}</div>
+                  <div className="md:col-span-3">
+                    <label className="block text-[10px] font-bold text-gray-500 mb-0.5">Tibetan Lunar Date</label>
+                    <input
+                      type="text"
+                      value={c.lunarDate || ''}
+                      onChange={(e) => {
+                        const copy = [...ceremoniesList];
+                        copy[idx] = { ...copy[idx], lunarDate: e.target.value };
+                        updateCeremonies(copy);
+                      }}
+                      className="w-full text-xs p-2 rounded-lg border border-gray-300 bg-white"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <label className="block text-[10px] font-bold text-gray-500 mb-0.5">Ceremony (English)</label>
+                    <input
+                      type="text"
+                      value={c.nameEn || ''}
+                      onChange={(e) => {
+                        const copy = [...ceremoniesList];
+                        copy[idx] = { ...copy[idx], nameEn: e.target.value };
+                        updateCeremonies(copy);
+                      }}
+                      className="w-full text-xs p-2 rounded-lg border border-gray-300 bg-white font-semibold"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <label className="block text-[10px] font-bold text-gray-500 mb-0.5">Chinese Name</label>
+                    <input
+                      type="text"
+                      value={c.nameZh || ''}
+                      onChange={(e) => {
+                        const copy = [...ceremoniesList];
+                        copy[idx] = { ...copy[idx], nameZh: e.target.value };
+                        updateCeremonies(copy);
+                      }}
+                      className="w-full text-xs p-2 rounded-lg border border-gray-300 bg-white"
+                    />
+                  </div>
+                  <div className="md:col-span-1">
+                    <label className="block text-[10px] font-bold text-gray-500 mb-0.5">Nu.</label>
+                    <input
+                      type="number"
+                      value={c.amountNu || 0}
+                      onChange={(e) => {
+                        const copy = [...ceremoniesList];
+                        copy[idx] = { ...copy[idx], amountNu: Number(e.target.value) };
+                        updateCeremonies(copy);
+                      }}
+                      className="w-full text-xs p-2 rounded-lg border border-gray-300 bg-white font-mono font-bold"
+                    />
+                  </div>
+                  <div className="md:col-span-1 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => updateCeremonies(ceremoniesList.filter((_, i) => i !== idx))}
+                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                      title="Delete ceremony"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 6: PRAYER & RITUAL SERVICES */}
+        {activeTab === 'rituals' && (
+          <div className="space-y-5 animate-fadeIn">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-[#0F172A] font-serif-brand">Shedra Prayer & Ritual Services ({ritualsList.length})</h3>
+                <p className="text-xs text-gray-500">Manage Tibetan titles, English/Chinese names, recitation quantities, and prices in Nu.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateRituals(PRAYER_RITUAL_SERVICES_2026);
+                    success('Loaded official 21 Prayer & Ritual Services (2026)');
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition-colors cursor-pointer"
+                >
+                  Load Official 2026 Defaults
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextNo = ritualsList.length + 1;
+                    updateRituals([...ritualsList, { no: nextNo, tibetan: '', nameEn: '', nameZh: '', tiers: [{ quantity: '100 Recitations', priceNu: 1000 }] }]);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#721C24] text-white text-xs font-bold hover:bg-[#8B2E24] flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Service</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {ritualsList.map((r, idx) => (
+                <div key={idx} className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 flex-1">
+                      <div>
+                        <label className="block text-[10px] font-bold text-gray-500 mb-0.5">#{idx + 1} Original Tibetan Title</label>
+                        <input
+                          type="text"
+                          value={r.tibetan || ''}
+                          onChange={(e) => {
+                            const copy = [...ritualsList];
+                            copy[idx] = { ...copy[idx], tibetan: e.target.value };
+                            updateRituals(copy);
+                          }}
+                          className="w-full text-xs p-2 rounded-lg border border-gray-300 bg-white font-tibetan"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-gray-500 mb-0.5">English Name</label>
+                        <input
+                          type="text"
+                          value={r.nameEn || ''}
+                          onChange={(e) => {
+                            const copy = [...ritualsList];
+                            copy[idx] = { ...copy[idx], nameEn: e.target.value };
+                            updateRituals(copy);
+                          }}
+                          className="w-full text-xs p-2 rounded-lg border border-gray-300 bg-white font-semibold"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-gray-500 mb-0.5">Simplified Chinese</label>
+                        <input
+                          type="text"
+                          value={r.nameZh || ''}
+                          onChange={(e) => {
+                            const copy = [...ritualsList];
+                            copy[idx] = { ...copy[idx], nameZh: e.target.value };
+                            updateRituals(copy);
+                          }}
+                          className="w-full text-xs p-2 rounded-lg border border-gray-300 bg-white"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => updateRituals(ritualsList.filter((_, i) => i !== idx))}
+                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors mt-4 cursor-pointer"
+                      title="Delete service"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Quantity & Price Tiers */}
+                  <div className="pl-2 border-l-2 border-[#D4AF37]/40 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Quantity & Price Tiers (Nu.)</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const copy = [...ritualsList];
+                          const tiers = [...(copy[idx].tiers || []), { quantity: '100 Recitations', priceNu: 1000 }];
+                          copy[idx] = { ...copy[idx], tiers };
+                          updateRituals(copy);
+                        }}
+                        className="text-[10px] font-bold text-[#721C24] hover:underline cursor-pointer"
+                      >
+                        + Add Tier
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                      {(r.tiers || []).map((t, tIdx) => (
+                        <div key={tIdx} className="flex items-center gap-1.5 bg-white p-1.5 rounded-lg border border-gray-200">
+                          <input
+                            type="text"
+                            value={t.quantity || ''}
+                            placeholder="Qty"
+                            onChange={(e) => {
+                              const copy = [...ritualsList];
+                              const tiers = [...(copy[idx].tiers || [])];
+                              tiers[tIdx] = { ...tiers[tIdx], quantity: e.target.value };
+                              copy[idx] = { ...copy[idx], tiers };
+                              updateRituals(copy);
+                            }}
+                            className="w-2/3 text-[11px] p-1 border-b border-gray-200 focus:outline-none"
+                          />
+                          <input
+                            type="number"
+                            value={t.priceNu || 0}
+                            placeholder="Nu."
+                            onChange={(e) => {
+                              const copy = [...ritualsList];
+                              const tiers = [...(copy[idx].tiers || [])];
+                              tiers[tIdx] = { ...tiers[tIdx], priceNu: Number(e.target.value) };
+                              copy[idx] = { ...copy[idx], tiers };
+                              updateRituals(copy);
+                            }}
+                            className="w-1/3 text-[11px] p-1 font-mono font-bold border-b border-gray-200 focus:outline-none"
+                          />
+                          {(r.tiers || []).length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const copy = [...ritualsList];
+                                copy[idx] = { ...copy[idx], tiers: copy[idx].tiers.filter((_, j) => j !== tIdx) };
+                                updateRituals(copy);
+                              }}
+                              className="text-red-400 hover:text-red-600 text-xs px-1 cursor-pointer"
+                            >
+                              ×
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

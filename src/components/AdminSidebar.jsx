@@ -22,13 +22,13 @@ export default function AdminSidebar({ isOpen, onClose }) {
   const isAccountant = roleSlug === 'accountant';
   const isStaff = roleSlug === 'staff' || roleSlug === 'hr_manager';
 
-  // Collapsible category states - ALL COLLAPSED BY DEFAULT AS REQUESTED
-  const [secWebsiteOpen, setSecWebsiteOpen] = useState(false);
+  // Collapsible category states - Primary CMS & Admin sections expanded by default for full visibility
+  const [secWebsiteOpen, setSecWebsiteOpen] = useState(true);
   const [pagesOpen, setPagesOpen] = useState(false);
-  const [secMediaOpen, setSecMediaOpen] = useState(false);
-  const [secSanghaOpen, setSecSanghaOpen] = useState(false);
-  const [secDonationsOpen, setSecDonationsOpen] = useState(false);
-  const [secSettingsOpen, setSecSettingsOpen] = useState(false);
+  const [secMediaOpen, setSecMediaOpen] = useState(true);
+  const [secSanghaOpen, setSecSanghaOpen] = useState(true);
+  const [secDonationsOpen, setSecDonationsOpen] = useState(true);
+  const [secSettingsOpen, setSecSettingsOpen] = useState(true);
   const [operationsOpen, setOperationsOpen] = useState(false);
   const [pendingApprovalsCount, setPendingApprovalsCount] = useState(0);
 
