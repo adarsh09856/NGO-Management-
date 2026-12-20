@@ -31,6 +31,7 @@ export default function Shedra() {
   const [inquiryMessage, setInquiryMessage] = useState('');
   const [inquirySubmitting, setInquirySubmitting] = useState(false);
   const [rosterSearch, setRosterSearch] = useState('');
+  const [liveMonks, setLiveMonks] = useState([]);
 
   const [settings, setSettings] = useState({
     shedra_hero_badge: 'Center for Advanced Buddhist Epistemology & Scholastic Studies',
@@ -69,12 +70,29 @@ export default function Shedra() {
     async function fetchPublicCourses() {
       try {
         setLoadingCourses(true);
-        const res = await api.get('/courses/public');
-        if (res.data?.success && Array.isArray(res.data.data)) {
-          setCourses(res.data.data);
+        const [cRes, mRes] = await Promise.all([
+          api.get('/courses/public').catch(() => null),
+          api.get('/lms/students/public').catch(() => null)
+        ]);
+        if (cRes?.data?.success && Array.isArray(cRes.data.data)) {
+          setCourses(cRes.data.data);
+        }
+        if (mRes?.data?.success && Array.isArray(mRes.data.data) && mRes.data.data.length > 0) {
+          setLiveMonks(
+            mRes.data.data.map((m, idx) => ({
+              no: idx + 1,
+              name: m.monastic_name || m.secular_name,
+              nameDz: m.name_dz || '',
+              designation: m.designation || (m.monk_status === 'khenpo' ? 'Lopon / Teacher' : m.monk_status === 'gelong' ? 'Gelong' : 'Novice'),
+              designationDz: m.designation_dz || '',
+              village: m.village || '',
+              gewog: m.gewog || '',
+              dzongkhag: m.dzongkhag || ''
+            }))
+          );
         }
       } catch (err) {
-        console.warn('Unable to load courses from API, using fallback:', err.message);
+        console.warn('Unable to load Shedra data from API, using fallback:', err.message);
       } finally {
         setLoadingCourses(false);
       }
@@ -642,7 +660,7 @@ export default function Shedra() {
               Drodul Phendey Ling Foundation • 2026 Sangha Roll
             </span>
             <h2 className="font-serif-brand font-bold text-xl sm:text-2xl text-[#0F172A]">
-              Detailed List of Lamas, Teachers and Monks ({MONK_ROSTER_2026.length})
+              Detailed List of Lamas, Teachers and Monks ({(liveMonks.length > 0 ? liveMonks : MONK_ROSTER_2026).length})
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
               Official 2026 monastic directory with English and Dzongkha/Tibetan titles.
@@ -680,7 +698,7 @@ export default function Shedra() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
-              {MONK_ROSTER_2026.filter((m) => {
+              {(liveMonks.length > 0 ? liveMonks : MONK_ROSTER_2026).filter((m) => {
                 if (!rosterSearch.trim()) return true;
                 const q = rosterSearch.toLowerCase();
                 return (

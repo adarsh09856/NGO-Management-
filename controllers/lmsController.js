@@ -287,8 +287,57 @@ async function updateEnrollmentProgress(req, res) {
 }
 
 // 5. Students & Monks Directory
+let monkPdfColumnsEnsured = false;
+async function ensureMonkPdfColumns() {
+  if (monkPdfColumnsEnsured) return;
+  try {
+    await pool.query(`
+      ALTER TABLE students_monks
+        ADD COLUMN IF NOT EXISTS name_dz VARCHAR(200) NULL AFTER monastic_name,
+        ADD COLUMN IF NOT EXISTS village VARCHAR(150) NULL AFTER address,
+        ADD COLUMN IF NOT EXISTS gewog VARCHAR(150) NULL AFTER village,
+        ADD COLUMN IF NOT EXISTS dzongkhag VARCHAR(150) NULL AFTER gewog,
+        ADD COLUMN IF NOT EXISTS cid_number VARCHAR(50) NULL AFTER dzongkhag,
+        ADD COLUMN IF NOT EXISTS designation VARCHAR(150) NULL AFTER monk_status,
+        ADD COLUMN IF NOT EXISTS designation_dz VARCHAR(200) NULL AFTER designation
+    `);
+  } catch (e) {
+    // Ignore if older MySQL syntax doesn't support IF NOT EXISTS; try individual adds silently
+    const cols = [
+      ['name_dz', 'VARCHAR(200) NULL'],
+      ['village', 'VARCHAR(150) NULL'],
+      ['gewog', 'VARCHAR(150) NULL'],
+      ['dzongkhag', 'VARCHAR(150) NULL'],
+      ['cid_number', 'VARCHAR(50) NULL'],
+      ['designation', 'VARCHAR(150) NULL'],
+      ['designation_dz', 'VARCHAR(200) NULL']
+    ];
+    for (const [col, def] of cols) {
+      try { await pool.query(`ALTER TABLE students_monks ADD COLUMN ${col} ${def}`); } catch (_) {}
+    }
+  }
+  monkPdfColumnsEnsured = true;
+}
+
+async function getPublicStudents(req, res) {
+  try {
+    await ensureMonkPdfColumns();
+    const [rows] = await pool.query(
+      `SELECT id, monastic_name, secular_name, name_dz, roll_number, sangha_id, monk_status,
+              designation, designation_dz, village, gewog, dzongkhag, status
+       FROM students_monks
+       WHERE status = 'active'
+       ORDER BY id ASC`
+    );
+    return res.json({ success: true, data: rows });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to load public monk roster' });
+  }
+}
+
 async function getStudents(req, res) {
   try {
+    await ensureMonkPdfColumns();
     const { search, monkStatus } = req.query;
     let query = `
       SELECT sm.*, 
@@ -302,9 +351,9 @@ async function getStudents(req, res) {
     const params = [];
 
     if (search) {
-      query += ` AND (sm.monastic_name LIKE ? OR sm.secular_name LIKE ? OR sm.roll_number LIKE ? OR sm.sangha_id LIKE ?)`;
+      query += ` AND (sm.monastic_name LIKE ? OR sm.secular_name LIKE ? OR sm.name_dz LIKE ? OR sm.roll_number LIKE ? OR sm.sangha_id LIKE ? OR sm.cid_number LIKE ? OR sm.village LIKE ? OR sm.dzongkhag LIKE ? OR sm.designation LIKE ?)`;
       const searchParam = `%${search}%`;
-      params.push(searchParam, searchParam, searchParam, searchParam);
+      params.push(searchParam, searchParam, searchParam, searchParam, searchParam, searchParam, searchParam, searchParam, searchParam);
     }
     if (monkStatus) {
       query += ` AND sm.monk_status = ?`;
@@ -321,51 +370,93 @@ async function getStudents(req, res) {
 
 async function createStudent(req, res) {
   try {
-    const { monasticName, secularName, rollNumber, sanghaId, gender = 'male', dob, nationality = 'Bhutanese', monkStatus = 'novice', guardianName, guardianPhone, address, emergencyContact } = req.body;
+    await ensureMonkPdfColumns();
+    const {
+      monasticName, secularName, nameDz, rollNumber, sanghaId,
+      gender = 'male', dob, nationality = 'Bhutanese', monkStatus = 'gelong',
+      designation, designationDz, village, gewog, dzongkhag, cidNumber,
+      guardianName, guardianPhone, address, emergencyContact
+    } = req.body;
 
-    if (!monasticName || !rollNumber) {
-      return res.status(400).json({ success: false, message: 'Monastic name and roll number are required' });
+    const cleanName = (monasticName || secularName || '').trim();
+    if (!cleanName) {
+      return res.status(400).json({ success: false, message: 'Monk Name is required' });
     }
+    const finalRoll = (rollNumber && rollNumber.trim()) || `MNK-2026-${Date.now().toString().slice(-5)}`;
+    const finalSangha = (sanghaId && sanghaId.trim()) || (cidNumber ? `CID-${cidNumber.trim()}` : finalRoll);
+    const computedAddress = address || [village, gewog, dzongkhag].filter(Boolean).join(', ') || null;
 
     const [result] = await pool.query(
-      `INSERT INTO students_monks (monastic_name, secular_name, roll_number, sangha_id, gender, dob, nationality, joining_date, monk_status, guardian_name, guardian_phone, address, emergency_contact)
-       VALUES (?, ?, ?, ?, ?, ?, ?, CURDATE(), ?, ?, ?, ?, ?)`,
-      [monasticName, secularName || null, rollNumber, sanghaId || null, gender, dob || null, nationality, monkStatus, guardianName || null, guardianPhone || null, address || null, emergencyContact || null]
+      `INSERT INTO students_monks (
+        monastic_name, secular_name, name_dz, roll_number, sangha_id,
+        gender, dob, nationality, joining_date, monk_status,
+        designation, designation_dz, village, gewog, dzongkhag, cid_number,
+        guardian_name, guardian_phone, address, emergency_contact
+       )
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURDATE(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        cleanName, secularName || cleanName, nameDz || null, finalRoll, finalSangha,
+        gender, dob || null, nationality, monkStatus,
+        designation || null, designationDz || null, village || null, gewog || null, dzongkhag || null, cidNumber || null,
+        guardianName || null, guardianPhone || null, computedAddress, emergencyContact || null
+      ]
     );
 
-    return res.status(201).json({ success: true, message: 'Student/Monk profile created', id: result.insertId });
+    return res.status(201).json({ success: true, message: 'Monk profile created', id: result.insertId });
   } catch (error) {
-    return res.status(500).json({ success: false, message: 'Failed to create student: ' + error.message });
+    return res.status(500).json({ success: false, message: 'Failed to create monk: ' + error.message });
   }
 }
 
 async function updateStudent(req, res) {
   try {
+    await ensureMonkPdfColumns();
     const { id } = req.params;
-    const { monasticName, secularName, rollNumber, sanghaId, gender, dob, nationality, monkStatus, guardianName, guardianPhone, address, emergencyContact } = req.body;
+    const {
+      monasticName, secularName, nameDz, rollNumber, sanghaId,
+      gender, dob, nationality, monkStatus,
+      designation, designationDz, village, gewog, dzongkhag, cidNumber,
+      guardianName, guardianPhone, address, emergencyContact
+    } = req.body;
 
     const [existing] = await pool.query('SELECT * FROM students_monks WHERE id = ?', [id]);
     if (existing.length === 0) {
       return res.status(404).json({ success: false, message: 'Monk scholar not found' });
     }
 
+    const computedAddress = address || ((village || gewog || dzongkhag) ? [village, gewog, dzongkhag].filter(Boolean).join(', ') : null);
+
     await pool.query(
       `UPDATE students_monks SET
         monastic_name = COALESCE(?, monastic_name),
         secular_name = COALESCE(?, secular_name),
+        name_dz = COALESCE(?, name_dz),
         roll_number = COALESCE(?, roll_number),
         sangha_id = COALESCE(?, sangha_id),
         gender = COALESCE(?, gender),
         dob = COALESCE(?, dob),
         nationality = COALESCE(?, nationality),
         monk_status = COALESCE(?, monk_status),
+        designation = COALESCE(?, designation),
+        designation_dz = COALESCE(?, designation_dz),
+        village = COALESCE(?, village),
+        gewog = COALESCE(?, gewog),
+        dzongkhag = COALESCE(?, dzongkhag),
+        cid_number = COALESCE(?, cid_number),
         guardian_name = COALESCE(?, guardian_name),
         guardian_phone = COALESCE(?, guardian_phone),
         address = COALESCE(?, address),
         emergency_contact = COALESCE(?, emergency_contact),
         updated_at = NOW()
        WHERE id = ?`,
-      [monasticName || null, secularName || null, rollNumber || null, sanghaId || null, gender || null, dob || null, nationality || null, monkStatus || null, guardianName || null, guardianPhone || null, address || null, emergencyContact || null, id]
+      [
+        monasticName || null, secularName || null, nameDz !== undefined ? nameDz : null,
+        rollNumber || null, sanghaId || null, gender || null, dob || null, nationality || null, monkStatus || null,
+        designation !== undefined ? designation : null, designationDz !== undefined ? designationDz : null,
+        village !== undefined ? village : null, gewog !== undefined ? gewog : null,
+        dzongkhag !== undefined ? dzongkhag : null, cidNumber !== undefined ? cidNumber : null,
+        guardianName || null, guardianPhone || null, computedAddress, emergencyContact || null, id
+      ]
     );
 
     return res.json({ success: true, message: 'Monk scholar profile updated successfully' });
@@ -855,6 +946,7 @@ module.exports = {
   updateEnrollmentProgress,
   deleteEnrollment,
   getStudents,
+  getPublicStudents,
   createStudent,
   updateStudent,
   deleteStudent,

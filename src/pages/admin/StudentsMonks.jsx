@@ -17,28 +17,31 @@ export default function StudentsMonks() {
   const [activeView, setActiveView] = useState('database'); // 'database' | 'roster2026'
   const [importingRoster, setImportingRoster] = useState(false);
 
-  // Add Monk Modal
+  // Add Monk Modal (Aligned 1-to-1 with Monk List PDF fields)
   const [showAddModal, setShowAddModal] = useState(false);
   const [rollNumber, setRollNumber] = useState(`MNK-2026-${String(Math.floor(Math.random() * 900 + 100))}`);
-  const [secularName, setSecularName] = useState('');
   const [monasticName, setMonasticName] = useState('');
-  const [sanghaId, setSanghaId] = useState(`SANGHA-GLP-${Math.floor(Math.random() * 900 + 100)}`);
-  const [monkStatus, setMonkStatus] = useState('novice');
-  const [gender, setGender] = useState('male');
-  const [dob, setDob] = useState('2006-05-15');
-  const [guardianName, setGuardianName] = useState('');
-  const [guardianPhone, setGuardianPhone] = useState('');
-  const [address, setAddress] = useState('Gelephu, Sarpang Dzongkhag, Bhutan');
+  const [nameDz, setNameDz] = useState('');
+  const [designation, setDesignation] = useState('Gelong');
+  const [designationDz, setDesignationDz] = useState('དགེ་སློང་།');
+  const [village, setVillage] = useState('');
+  const [gewog, setGewog] = useState('');
+  const [dzongkhag, setDzongkhag] = useState('Sarpang');
+  const [cidNumber, setCidNumber] = useState('');
+  const [monkStatus, setMonkStatus] = useState('gelong');
 
   // Edit Monk Modal
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
-  const [editSecularName, setEditSecularName] = useState('');
   const [editMonasticName, setEditMonasticName] = useState('');
-  const [editMonkStatus, setEditMonkStatus] = useState('novice');
-  const [editGuardianName, setEditGuardianName] = useState('');
-  const [editGuardianPhone, setEditGuardianPhone] = useState('');
-  const [editAddress, setEditAddress] = useState('');
+  const [editNameDz, setEditNameDz] = useState('');
+  const [editDesignation, setEditDesignation] = useState('Gelong');
+  const [editDesignationDz, setEditDesignationDz] = useState('');
+  const [editVillage, setEditVillage] = useState('');
+  const [editGewog, setEditGewog] = useState('');
+  const [editDzongkhag, setEditDzongkhag] = useState('');
+  const [editCidNumber, setEditCidNumber] = useState('');
+  const [editMonkStatus, setEditMonkStatus] = useState('gelong');
 
   // Quick Enroll Modal
   const [showEnrollModal, setShowEnrollModal] = useState(false);
@@ -78,26 +81,47 @@ export default function StudentsMonks() {
     fetchStudents();
   }, [statusFilter]);
 
+  const DESIGNATION_OPTIONS = [
+    { label: 'Spiritual Protector', dz: 'བླ་མ། དགོན་བདག', status: 'khenpo' },
+    { label: 'Chairman', dz: 'མཁན་པོ། ཁྲི་འཛིན།', status: 'khenpo' },
+    { label: 'Lama / Deputy Head', dz: 'བླ་མ། དབུ་འཛིན་འོག་མ།', status: 'khenpo' },
+    { label: 'Chief Secretary', dz: 'སློབ་དྲུང་ཆེན།', status: 'khenpo' },
+    { label: 'Treasurer', dz: 'སློབ་དངུལ་གཉེར།', status: 'khenpo' },
+    { label: 'Lopon / Teacher', dz: 'སློབ་དཔོན།', status: 'khenpo' },
+    { label: 'Senior Administrator', dz: 'སློབ་དོ་དམ་གོང་མ།', status: 'khenpo' },
+    { label: 'Gelong', dz: 'དགེ་སློང་།', status: 'gelong' },
+    { label: 'Novice (Getshul)', dz: 'དགེ་ཚུལ།', status: 'novice' },
+    { label: 'Lay Student', dz: 'སློབ་ཕྲུག', status: 'lay_student' }
+  ];
+
   const handleAddStudent = async (e) => {
     e.preventDefault();
     try {
       const res = await api.post('/lms/students', {
         rollNumber,
-        secularName,
         monasticName,
-        sanghaId,
+        secularName: monasticName,
+        nameDz,
+        sanghaId: cidNumber ? `CID-${cidNumber}` : rollNumber,
         monkStatus,
-        gender,
-        dob,
-        guardianName,
-        guardianPhone,
-        address
+        designation,
+        designationDz,
+        village,
+        gewog,
+        dzongkhag,
+        cidNumber,
+        guardianPhone: cidNumber,
+        guardianName: designationDz || designation,
+        address: [village, gewog, dzongkhag].filter(Boolean).join(', ')
       });
       if (res.data.success) {
-        success('Monk scholar registered successfully in Shedra database!');
+        success('Monk record saved & synced to public /shedra directory!');
         setShowAddModal(false);
-        setSecularName('');
         setMonasticName('');
+        setNameDz('');
+        setVillage('');
+        setGewog('');
+        setCidNumber('');
         setRollNumber(`MNK-2026-${String(Math.floor(Math.random() * 900 + 100))}`);
         fetchStudents();
       }
@@ -127,12 +151,15 @@ export default function StudentsMonks() {
 
   const handleOpenEdit = (student) => {
     setEditingStudent(student);
-    setEditSecularName(student.secular_name || '');
-    setEditMonasticName(student.monastic_name || '');
-    setEditMonkStatus(student.monk_status || 'novice');
-    setEditGuardianName(student.guardian_name || '');
-    setEditGuardianPhone(student.guardian_phone || student.emergency_contact || '');
-    setEditAddress(student.address || '');
+    setEditMonasticName(student.monastic_name || student.secular_name || '');
+    setEditNameDz(student.name_dz || '');
+    setEditDesignation(student.designation || 'Gelong');
+    setEditDesignationDz(student.designation_dz || student.guardian_name || '');
+    setEditVillage(student.village || '');
+    setEditGewog(student.gewog || '');
+    setEditDzongkhag(student.dzongkhag || '');
+    setEditCidNumber(student.cid_number || student.guardian_phone || '');
+    setEditMonkStatus(student.monk_status || 'gelong');
     setShowEditModal(true);
   };
 
@@ -141,15 +168,22 @@ export default function StudentsMonks() {
     if (!editingStudent) return;
     try {
       const res = await api.put(`/lms/students/${editingStudent.id}`, {
-        secularName: editSecularName,
         monasticName: editMonasticName,
+        secularName: editMonasticName,
+        nameDz: editNameDz,
+        designation: editDesignation,
+        designationDz: editDesignationDz,
+        village: editVillage,
+        gewog: editGewog,
+        dzongkhag: editDzongkhag,
+        cidNumber: editCidNumber,
         monkStatus: editMonkStatus,
-        guardianName: editGuardianName,
-        guardianPhone: editGuardianPhone,
-        address: editAddress
+        guardianName: editDesignationDz || editDesignation,
+        guardianPhone: editCidNumber,
+        address: [editVillage, editGewog, editDzongkhag].filter(Boolean).join(', ')
       });
       if (res.data.success) {
-        success('Monk scholar profile updated successfully!');
+        success('Monk record updated successfully!');
         setShowEditModal(false);
         setEditingStudent(null);
         fetchStudents();
@@ -200,9 +234,16 @@ export default function StudentsMonks() {
           const res = await api.post('/lms/students', {
             rollNumber: roll,
             secularName: m.name,
-            monasticName: `${m.name} (${m.designation})`,
+            monasticName: m.name,
+            nameDz: m.nameDz,
             sanghaId: sangha,
             monkStatus: mappedStatus,
+            designation: m.designation,
+            designationDz: m.designationDz,
+            village: m.village,
+            gewog: m.gewog,
+            dzongkhag: m.dzongkhag,
+            cidNumber: m.cid,
             gender: 'male',
             dob: '1995-01-01',
             guardianName: m.designationDz || m.designation,
@@ -415,12 +456,12 @@ export default function StudentsMonks() {
             <table className="w-full text-left text-xs text-white">
             <thead className="bg-[#090D16] text-[#94A3B8] font-bold uppercase tracking-wider border-b border-white/5">
               <tr>
-                <th className="py-3.5 px-5">Roll / Sangha No</th>
-                <th className="py-3.5 px-4">Ordination Name</th>
-                <th className="py-3.5 px-4">Secular Name</th>
-                <th className="py-3.5 px-4">Monastic Rank</th>
-                <th className="py-3.5 px-4">Active Courses</th>
-                <th className="py-3.5 px-4">Guardian / Contact</th>
+                <th className="py-3.5 px-4">No. / Roll</th>
+                <th className="py-3.5 px-4">Name (English & Dzongkha)</th>
+                <th className="py-3.5 px-4">Designation</th>
+                <th className="py-3.5 px-4">Village / Gewog</th>
+                <th className="py-3.5 px-4">Dzongkhag</th>
+                <th className="py-3.5 px-4">CID Number</th>
                 <th className="py-3.5 px-5 text-right">Action</th>
               </tr>
             </thead>
@@ -428,33 +469,40 @@ export default function StudentsMonks() {
               {filteredStudents.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-8 text-center text-[#94A3B8]">
-                    No monk scholars found matching criteria.
+                    No monk records found. Click <strong>Sync 2026 Roster (31)</strong> or <strong>Register New Monk</strong> above.
                   </td>
                 </tr>
               ) : (
-                filteredStudents.map((s) => (
+                filteredStudents.map((s, idx) => (
                   <tr key={s.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3.5 px-5 font-mono font-bold text-[#D4AF37]">
-                      {s.roll_number}
-                      {s.sangha_id && <div className="text-[10px] text-[#94A3B8]">{s.sangha_id}</div>}
+                    <td className="py-3.5 px-4 font-mono font-bold text-[#D4AF37]">
+                      #{idx + 1}
+                      <div className="text-[10px] text-[#94A3B8]">{s.roll_number}</div>
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-white">{s.monastic_name}</td>
-                    <td className="py-3.5 px-4 text-[#CBD5E1]">{s.secular_name || '—'}</td>
+                    <td className="py-3.5 px-4">
+                      <div className="font-bold text-white">{s.monastic_name || s.secular_name}</div>
+                      {s.name_dz && <div className="text-[11px] text-amber-300/90 font-tibetan">{s.name_dz}</div>}
+                    </td>
                     <td className="py-3.5 px-4">
                       <span className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${
                         s.monk_status === 'khenpo' ? 'bg-purple-500/15 text-purple-400 border border-purple-500/30' :
                         s.monk_status === 'gelong' ? 'bg-[#E11D48]/15 text-[#E11D48] border border-[#E11D48]/30' :
                         'bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30'
                       }`}>
-                        {s.monk_status?.replace('_', ' ')}
+                        {s.designation || s.monk_status?.replace('_', ' ')}
                       </span>
+                      {(s.designation_dz || s.guardian_name) && (
+                        <div className="text-[10px] text-gray-400 mt-0.5 font-tibetan">{s.designation_dz || s.guardian_name}</div>
+                      )}
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400">
-                      {s.active_courses_count || 1} Courses
+                    <td className="py-3.5 px-4 text-[#CBD5E1]">
+                      {s.village || s.gewog ? `${s.village || ''}${s.village && s.gewog ? ', ' : ''}${s.gewog || ''}` : (s.address || '—')}
                     </td>
-                    <td className="py-3.5 px-4 text-[#94A3B8]">
-                      <div>{s.guardian_name || 'Monastery Care'}</div>
-                      <div className="text-[10px] font-mono">{s.guardian_phone || s.emergency_contact || '—'}</div>
+                    <td className="py-3.5 px-4 text-[#CBD5E1]">
+                      {s.dzongkhag || '—'}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-gray-300">
+                      {s.cid_number || s.guardian_phone || '—'}
                     </td>
                     <td className="py-3.5 px-5 text-right">
                       <div className="flex items-center justify-end gap-1.5">
@@ -512,109 +560,120 @@ export default function StudentsMonks() {
             </div>
 
             <form onSubmit={handleAddStudent} className="space-y-3.5 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Roll Number *</label>
-                  <input
-                    type="text"
-                    required
-                    value={rollNumber}
-                    onChange={(e) => setRollNumber(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-mono font-bold focus:border-[#D4AF37] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Sangha ID *</label>
-                  <input
-                    type="text"
-                    required
-                    value={sanghaId}
-                    onChange={(e) => setSanghaId(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-mono focus:border-[#D4AF37] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Monastic Ordination Name *</label>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Full Name (English) *</label>
                   <input
                     type="text"
                     required
                     value={monasticName}
                     onChange={(e) => setMonasticName(e.target.value)}
-                    placeholder="e.g. Tenzin Norbu"
+                    placeholder="e.g. Tshewang Dorji"
                     className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Secular / Civil Name</label>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Name in Dzongkha (མིང་།)</label>
                   <input
                     type="text"
-                    value={secularName}
-                    onChange={(e) => setSecularName(e.target.value)}
-                    placeholder="e.g. Norbu Wangchuk"
-                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
+                    value={nameDz}
+                    onChange={(e) => setNameDz(e.target.value)}
+                    placeholder="e.g. ཚེ་དབང་རྡོ་རྗེ།"
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-tibetan focus:border-[#D4AF37] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Monastic Status</label>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Designation *</label>
                   <select
-                    value={monkStatus}
-                    onChange={(e) => setMonkStatus(e.target.value)}
+                    value={designation}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setDesignation(val);
+                      const found = DESIGNATION_OPTIONS.find(o => o.label === val);
+                      if (found) {
+                        setDesignationDz(found.dz);
+                        setMonkStatus(found.status);
+                      }
+                    }}
                     className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-semibold focus:border-[#D4AF37] focus:outline-none"
                   >
-                    <option value="novice">Novice (Getshul)</option>
-                    <option value="gelong">Fully Ordained (Gelong)</option>
-                    <option value="khenpo">Khenpo (Professor)</option>
-                    <option value="lay_student">Lay Student</option>
+                    {DESIGNATION_OPTIONS.map(o => (
+                      <option key={o.label} value={o.label}>{o.label}</option>
+                    ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Date of Birth</label>
-                  <input
-                    type="date"
-                    value={dob}
-                    onChange={(e) => setDob(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Guardian Name</label>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Designation (Dzongkha)</label>
                   <input
                     type="text"
-                    value={guardianName}
-                    onChange={(e) => setGuardianName(e.target.value)}
-                    placeholder="Father/Mother/Uncle"
+                    value={designationDz}
+                    onChange={(e) => setDesignationDz(e.target.value)}
+                    placeholder="e.g. དགེ་སློང་།"
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-tibetan focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Village *</label>
+                  <input
+                    type="text"
+                    required
+                    value={village}
+                    onChange={(e) => setVillage(e.target.value)}
+                    placeholder="e.g. Samten Thang"
                     className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Guardian Phone</label>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Gewog *</label>
                   <input
-                    type="tel"
-                    value={guardianPhone}
-                    onChange={(e) => setGuardianPhone(e.target.value)}
-                    placeholder="+975 17..."
+                    type="text"
+                    required
+                    value={gewog}
+                    onChange={(e) => setGewog(e.target.value)}
+                    placeholder="e.g. Gelephu"
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Dzongkhag *</label>
+                  <input
+                    type="text"
+                    required
+                    value={dzongkhag}
+                    onChange={(e) => setDzongkhag(e.target.value)}
+                    placeholder="e.g. Sarpang"
                     className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block font-bold text-[#CBD5E1] mb-1">Origin Dzongkhag / Address</label>
-                <input
-                  type="text"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">CID Number *</label>
+                  <input
+                    type="text"
+                    required
+                    value={cidNumber}
+                    onChange={(e) => setCidNumber(e.target.value)}
+                    placeholder="e.g. 12004002272"
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-mono focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">System Roll No. (Auto)</label>
+                  <input
+                    type="text"
+                    value={rollNumber}
+                    onChange={(e) => setRollNumber(e.target.value)}
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-gray-400 font-mono focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div className="flex gap-3 pt-2">
@@ -654,9 +713,9 @@ export default function StudentsMonks() {
             </div>
 
             <form onSubmit={handleUpdateStudent} className="space-y-3.5 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Monastic / Dharma Name *</label>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Full Name (English) *</label>
                   <input
                     type="text"
                     required
@@ -666,59 +725,85 @@ export default function StudentsMonks() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Secular / Civil Name</label>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Name in Dzongkha (མིང་།)</label>
                   <input
                     type="text"
-                    value={editSecularName}
-                    onChange={(e) => setEditSecularName(e.target.value)}
+                    value={editNameDz}
+                    onChange={(e) => setEditNameDz(e.target.value)}
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-tibetan focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Designation *</label>
+                  <select
+                    value={editDesignation}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setEditDesignation(val);
+                      const found = DESIGNATION_OPTIONS.find(o => o.label === val);
+                      if (found) {
+                        setEditDesignationDz(found.dz);
+                        setEditMonkStatus(found.status);
+                      }
+                    }}
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-semibold focus:border-[#D4AF37] focus:outline-none"
+                  >
+                    {DESIGNATION_OPTIONS.map(o => (
+                      <option key={o.label} value={o.label}>{o.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Designation (Dzongkha)</label>
+                  <input
+                    type="text"
+                    value={editDesignationDz}
+                    onChange={(e) => setEditDesignationDz(e.target.value)}
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-tibetan focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Village</label>
+                  <input
+                    type="text"
+                    value={editVillage}
+                    onChange={(e) => setEditVillage(e.target.value)}
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Gewog</label>
+                  <input
+                    type="text"
+                    value={editGewog}
+                    onChange={(e) => setEditGewog(e.target.value)}
+                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#CBD5E1] mb-1">Dzongkhag</label>
+                  <input
+                    type="text"
+                    value={editDzongkhag}
+                    onChange={(e) => setEditDzongkhag(e.target.value)}
                     className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-[#CBD5E1] mb-1">Monastic Ordination Status</label>
-                <select
-                  value={editMonkStatus}
-                  onChange={(e) => setEditMonkStatus(e.target.value)}
-                  className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-semibold focus:border-[#D4AF37] focus:outline-none"
-                >
-                  <option value="novice">Novice (Getshul)</option>
-                  <option value="gelong">Fully Ordained (Gelong)</option>
-                  <option value="khenpo">Khenpo (Professor)</option>
-                  <option value="lay_student">Lay Student</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Guardian / Abbot Contact</label>
-                  <input
-                    type="text"
-                    value={editGuardianName}
-                    onChange={(e) => setEditGuardianName(e.target.value)}
-                    placeholder="Guardian or monastery contact"
-                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-[#CBD5E1] mb-1">Contact Phone</label>
-                  <input
-                    type="tel"
-                    value={editGuardianPhone}
-                    onChange={(e) => setEditGuardianPhone(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-[#CBD5E1] mb-1">Origin Dzongkhag / Address</label>
+                <label className="block font-bold text-[#CBD5E1] mb-1">CID Number</label>
                 <input
                   type="text"
-                  value={editAddress}
-                  onChange={(e) => setEditAddress(e.target.value)}
-                  className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white focus:border-[#D4AF37] focus:outline-none"
+                  value={editCidNumber}
+                  onChange={(e) => setEditCidNumber(e.target.value)}
+                  className="w-full p-2.5 rounded-lg bg-[#090D16] border border-white/10 text-white font-mono focus:border-[#D4AF37] focus:outline-none"
                 />
               </div>
 

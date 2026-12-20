@@ -77,18 +77,18 @@ export default function Navbar({ onOpenDonate }) {
     English: {
       home: 'HOME',
       about: 'ABOUT US',
-      activities: 'ACTIVITIES',
-      learning: 'LEARNING',
-      blog: 'BLOG',
+      activities: 'BUDDHIST ACTIVITIES',
+      learning: 'DHARMA LIBRARY',
+      blog: 'ARTICLES',
       gallery: 'GALLERY',
-      contact: 'CONTACT',
+      contact: 'CONTACT US',
       login: 'Sign In',
       register: 'Join Portal',
-      donate: 'OFFER DANA',
-      prayer: 'Light Butter Lamps',
-      news: 'News & Events',
+      donate: 'SUPPORT US',
+      prayer: 'Prayers & Ceremonies',
+      news: 'NEWS & UPDATES',
       monkPortal: 'Shedra Monk Portal',
-      shedra: 'SHEDRA'
+      shedra: 'SHEDRA & MONKS'
     },
     Dzongkha: {
       home: 'གདོང་ཤོག',
@@ -311,8 +311,8 @@ export default function Navbar({ onOpenDonate }) {
                       <Landmark className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-bold text-xs text-[#0F172A] group-hover:text-[#721C24] leading-tight">Great Druk Wangyel Peace Stupa</p>
-                      <p className="text-[10.5px] text-gray-600 font-sans line-clamp-1 mt-0.5">108ft sacred monument for world peace</p>
+                      <p className="font-bold text-xs text-[#0F172A] group-hover:text-[#721C24] leading-tight">The Great Stupa (37m)</p>
+                      <p className="text-[10.5px] text-gray-600 font-sans line-clamp-1 mt-0.5">Gelephu Mindfulness City, Bhutan</p>
                     </div>
                   </Link>
 
@@ -673,6 +673,8 @@ export default function Navbar({ onOpenDonate }) {
                     { path: '/', label: t.home, icon: Compass },
                     { path: '/about', label: t.about, icon: Landmark },
                     { path: '/shedra', label: t.shedra, icon: GraduationCap },
+                    { path: '/prayer-request', label: t.prayer, icon: Flame },
+                    { path: '/news-events', label: t.news, icon: Newspaper },
                     { path: '/learning', label: t.learning, icon: BookOpen },
                     { path: '/blog', label: t.blog, icon: Newspaper },
                     { path: '/gallery', label: t.gallery, icon: ImageIcon },

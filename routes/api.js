@@ -255,6 +255,7 @@ router.get('/lms/enrollments', authenticateToken, lmsCtrl.getEnrollments);
 router.post('/lms/enrollments', authenticateToken, requirePermissionOrRole('lms:enrollments', 'super_admin', 'admin'), lmsCtrl.createEnrollment);
 router.put('/lms/enrollments/:id/progress', authenticateToken, lmsCtrl.updateEnrollmentProgress);
 router.delete('/lms/enrollments/:id', authenticateToken, requirePermissionOrRole('lms:enrollments', 'super_admin', 'admin'), lmsCtrl.deleteEnrollment);
+router.get('/lms/students/public', lmsCtrl.getPublicStudents);
 router.get('/lms/students', authenticateToken, lmsCtrl.getStudents);
 router.post('/lms/students', authenticateToken, requirePermissionOrRole('lms:students', 'super_admin', 'admin'), lmsCtrl.createStudent);
 router.put('/lms/students/:id', authenticateToken, requirePermissionOrRole('lms:students', 'super_admin', 'admin'), lmsCtrl.updateStudent);
