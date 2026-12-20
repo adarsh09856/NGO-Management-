@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import DEFAULT_SITE_SETTINGS from '../../constants/defaultSiteSettings';
 
 export default function SiteSettingsStudio() {
   const { success, error } = useToast();
@@ -87,6 +88,26 @@ export default function SiteSettingsStudio() {
     }
   };
 
+  const handleSyncOfficialDefaults = async () => {
+    if (!window.confirm('Overwrite database site settings with the official Master Document defaults (Gelephu Mindfulness City, 37 m Great Stupa, Khenpo Yonten Phuntsho Rinpoche, official phone & email)?')) return;
+    setSaving(true);
+    try {
+      const merged = { ...form, ...DEFAULT_SITE_SETTINGS };
+      const res = await api.put('/settings', { settings: merged });
+      if (res.data?.success) {
+        setForm(merged);
+        success('Official Master Document settings synced to database & live across the entire website!');
+        window.dispatchEvent(new CustomEvent('ngo:settings-updated', { detail: { settings: merged } }));
+      } else {
+        error(res.data?.message || 'Failed to sync master defaults');
+      }
+    } catch (err) {
+      error('Error syncing defaults: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const tabs = [
     { id: 'header', label: '1. Header & Utility Bar', icon: Globe },
     { id: 'contact', label: '2. Secretariat Contact', icon: Phone },
@@ -127,7 +148,16 @@ export default function SiteSettingsStudio() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleSyncOfficialDefaults}
+            disabled={saving}
+            className="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-[#D4AF37] border border-[#D4AF37]/40 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${saving ? 'animate-spin' : ''}`} />
+            <span>Sync Official Master Content</span>
+          </button>
           <a
             href="/"
             target="_blank"

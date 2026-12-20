@@ -220,19 +220,19 @@ export default function Navbar({ onOpenDonate }) {
       )}
 
       {/* 2. MAIN HEADER & BRAND */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-8 py-2 sm:py-3.5 flex items-center justify-between gap-3 lg:gap-4">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-8 py-2 sm:py-3.5 flex items-center justify-between gap-2 lg:gap-4">
         {/* Brand Crest & Logo */}
-        <Link to="/" className="flex items-center space-x-2 sm:space-x-3.5 group flex-shrink-0 whitespace-nowrap">
-          <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#1A0B0E] via-[#4A0E17] to-[#1A0B0E] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg ring-2 ring-[#D4AF37]/20 group-hover:scale-105 group-hover:border-amber-300 transition-all flex-shrink-0">
-            <span className="text-[#D4AF37] text-lg sm:text-2xl font-serif font-bold group-hover:rotate-180 transition-transform duration-700">
+        <Link to="/" className="flex items-center space-x-2 sm:space-x-3.5 group min-w-0 flex-1 lg:flex-initial">
+          <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#1A0B0E] via-[#4A0E17] to-[#1A0B0E] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg ring-2 ring-[#D4AF37]/20 group-hover:scale-105 group-hover:border-amber-300 transition-all flex-shrink-0">
+            <span className="text-[#D4AF37] text-base sm:text-2xl font-serif font-bold group-hover:rotate-180 transition-transform duration-700">
               ☸
             </span>
           </div>
-          <div className="flex-shrink-0 whitespace-nowrap">
-            <h1 className="font-serif-brand font-bold text-xs xs:text-sm sm:text-base xl:text-base 2xl:text-lg text-[#0F172A] tracking-wider leading-tight whitespace-nowrap group-hover:text-[#721C24] transition-colors">
+          <div className="min-w-0">
+            <h1 className="font-serif-brand font-bold text-[11px] xs:text-xs sm:text-base xl:text-base 2xl:text-lg text-[#0F172A] tracking-wider leading-tight truncate group-hover:text-[#721C24] transition-colors">
               DRODUL PHENDEY LING
             </h1>
-            <p className="text-[8px] xs:text-[9px] sm:text-[10px] text-amber-700 font-semibold tracking-wider font-tibetan whitespace-nowrap">
+            <p className="hidden xs:block text-[8px] sm:text-[10px] text-amber-700 font-semibold tracking-wider font-tibetan truncate">
               ༄༅། །དྲོ་བདུལ་ཕན་བདེ་གླིང་དགོན་པ། · Bhutan
             </p>
           </div>
@@ -562,7 +562,7 @@ export default function Navbar({ onOpenDonate }) {
           {/* Shimmering Golden & Burgundy DONATE CTA Button */}
           <button
             onClick={onOpenDonate || (() => navigate('/donate'))}
-            className="monastic-maroon-btn relative group overflow-hidden flex items-center space-x-1 xs:space-x-1.5 sm:space-x-2 px-2.5 xs:px-3.5 sm:px-5 py-1.5 xs:py-2 rounded-full font-bold text-[10px] xs:text-[11px] sm:text-xs tracking-wider uppercase flex-shrink-0 shadow-md"
+            className="monastic-maroon-btn relative group overflow-hidden flex items-center space-x-1 sm:space-x-2 px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full font-bold text-[10px] sm:text-xs tracking-wider uppercase flex-shrink-0 shadow-md"
           >
             {/* Shimmering Light-Sweep Effect */}
             <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
