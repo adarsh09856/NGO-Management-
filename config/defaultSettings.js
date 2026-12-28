@@ -88,11 +88,11 @@ const DEFAULT_SETTINGS = {
   home_pillar4_badge: 'Sangha Care',
   home_pillar4_desc: 'Providing daily vegetarian nutrition, medical treatment, robes, and community welfare across Gelephu.',
 
-  // 8. HOMEPAGE: PRAYER & BUTTER LAMP CALLOUT
-  home_prayers_badge: 'Consecrated Evening Rituals',
-  home_prayers_title: 'Request Sacred Prayers & 108 Butter Lamps',
-  home_prayers_subtitle: 'Submit personal prayer intentions and names of loved ones. Our resident Shedra monks chant consecrated prayers and illuminate 108 brass butter lamps in the holy shrine altar.',
-  home_prayers_cta_text: 'Light a Butter Lamp',
+  // 8. HOMEPAGE: PRAYER & CEREMONIES CALLOUT
+  home_prayers_badge: 'Prayers & Religious Ceremonies',
+  home_prayers_title: 'Sacred Prayers, Pujas & Ceremonial Offerings',
+  home_prayers_subtitle: 'Submit personal prayer dedications for the long life and good health of loved ones, removal of obstacles, peaceful passing of deceased relatives, or sponsor Annual Religious Ceremonies & Shedra Ritual Services.',
+  home_prayers_cta_text: 'REQUEST PRAYER & OFFER PAYMENT',
   home_prayers_cta_link: '/prayer-request',
 
   // 9. HOMEPAGE: ABOUT NARRATIVE

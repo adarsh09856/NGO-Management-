@@ -743,46 +743,53 @@ export default function Home() {
       </section>
 
       {/* ========================================================= */}
-      {/* 6. BUTTER LAMP OFFERING CALLOUT (WARM CANDLELIGHT BANNER)  */}
+      {/* 6. PRAYERS & RELIGIOUS CEREMONIES CALLOUT                 */}
       {/* ========================================================= */}
       <section data-ngo-section="prayers" className="max-w-7xl mx-auto px-4 sm:px-8 relative">
         <SectionEditBadge
           sectionKey="prayers"
-          sectionLabel="Edit Puja Callout"
+          sectionLabel="Edit Prayers & Ceremonies"
           onQuickEdit={openLiveEditor}
           position="top-2 right-6"
         />
         <div className="bg-gradient-to-r from-[#070A12] via-[#1A0A0F] to-[#070A12] rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl border border-[#D4AF37]/40">
           <div
             className="absolute inset-0 opacity-20 bg-cover bg-center pointer-events-none mix-blend-luminosity"
-            style={{ backgroundImage: `url('https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80')` }}
+            style={{ backgroundImage: `url('${liveSettings.home_prayers_image || liveSettings.home_butterlamp_image || 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80'}')` }}
           />
-          <div className="relative z-10 max-w-2xl space-y-4">
+          <div className="relative z-10 max-w-3xl space-y-4">
             <div className="inline-flex items-center space-x-2 bg-amber-500/20 border border-amber-500/40 text-amber-300 px-3.5 py-1.5 rounded-full text-xs font-bold">
               <Flame className="w-4 h-4 text-amber-400" />
-              <span>{liveSettings.home_prayers_badge || 'Consecrated Daily Prayers'}</span>
+              <span>{liveSettings.home_prayers_badge || 'Prayers & Religious Ceremonies'}</span>
             </div>
 
             <h2 className="font-serif-brand font-extrabold text-2xl sm:text-4xl text-white leading-tight">
               {liveSettings.home_prayers_title || (
                 <>
-                  Offer 108 Sacred Butter Lamps <br />
-                  <span className="gold-foil-text font-serif">For World Peace & Family Health</span>
+                  Sacred Prayers, Pujas & Ceremonial Offerings <br />
+                  <span className="gold-foil-text font-serif">For World Peace, Health & Merit</span>
                 </>
               )}
             </h2>
 
             <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-light">
-              {liveSettings.home_prayers_subtitle || 'Submit personal prayer intentions and names of loved ones. Our resident Shedra monks chant consecrated prayers and illuminate 108 brass butter lamps in the holy shrine altar.'}
+              {liveSettings.home_prayers_subtitle || 'Submit personal prayer dedications for the long life and good health of loved ones, removal of obstacles, peaceful passing of deceased relatives, or sponsor Annual Religious Ceremonies & Shedra Ritual Services.'}
             </p>
 
-            <div className="pt-3 flex flex-wrap gap-4">
+            <div className="pt-3 flex flex-wrap gap-3">
               <Link
                 to={liveSettings.home_prayers_cta_link || '/prayer-request'}
                 className="monastic-gold-btn px-7 py-3 rounded-full font-bold text-xs uppercase tracking-widest flex items-center space-x-2 shadow-xl"
               >
                 <Flame className="w-4 h-4 text-[#721C24]" />
-                <span>{liveSettings.home_prayers_cta_text || 'OFFER BUTTER LAMPS NOW'}</span>
+                <span>{liveSettings.home_prayers_cta_text || 'REQUEST PRAYER & OFFER PAYMENT'}</span>
+              </Link>
+              <Link
+                to="/prayer-request"
+                className="px-6 py-3 rounded-full font-bold text-xs uppercase tracking-widest bg-white/10 hover:bg-white/20 text-white border border-white/25 transition-all flex items-center space-x-2"
+              >
+                <span>View 21 Rituals & 11 Ceremonies</span>
+                <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
               </Link>
             </div>
           </div>
