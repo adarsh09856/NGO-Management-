@@ -590,6 +590,19 @@ export default function AdminSidebar({ isOpen, onClose }) {
                   </Link>
 
                   <Link
+                    to="/admin/offering-funds"
+                    onClick={handleNavClick}
+                    className={`flex items-center space-x-2.5 px-3 py-2 rounded-lg transition-all ${
+                      isActive('/admin/offering-funds')
+                        ? 'bg-[#1E293B] text-white border-l-4 border-[#D4AF37] font-bold shadow-sm'
+                        : 'text-gray-300 hover:bg-[#1E293B]/60 hover:text-white'
+                    }`}
+                  >
+                    <Coins className="w-4 h-4 text-[#D4AF37]" />
+                    <span className="flex-1">Offering Funds</span>
+                  </Link>
+
+                  <Link
                     to="/admin/campaigns"
                     onClick={handleNavClick}
                     className={`flex items-center space-x-2.5 px-3 py-2 rounded-lg transition-all ${

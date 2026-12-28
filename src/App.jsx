@@ -61,6 +61,7 @@ import AuditLog from './pages/admin/AuditLog';
 import SystemSettings from './pages/admin/SystemSettings';
 import PaymentGateways from './pages/admin/PaymentGateways';
 import PaymentApprovals from './pages/admin/PaymentApprovals';
+import OfferingFundsManager from './pages/admin/OfferingFundsManager';
 import CurrencyManager from './pages/admin/CurrencyManager';
 import ReportsHub from './pages/admin/ReportsHub';
 import StudentsMonks from './pages/admin/StudentsMonks';
@@ -236,6 +237,7 @@ export default function App() {
           <Route path="donations" element={<AllDonations />} />
           <Route path="payments" element={<PaymentApprovals />} />
           <Route path="payment-approvals" element={<PaymentApprovals />} />
+          <Route path="offering-funds" element={<OfferingFundsManager />} />
           <Route path="campaigns" element={<Campaigns />} />
           <Route path="donors" element={<DonorsDirectory />} />
           <Route path="receipts" element={<MoneyReceipts />} />
