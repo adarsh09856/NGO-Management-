@@ -14,7 +14,7 @@ const ALLOWED_EXTENSIONS = new Set([
   // Images
   '.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg',
   // Videos
-  '.mp4', '.webm', '.ogg',
+  '.mp4', '.webm', '.ogg', '.mov', '.m4v',
   // Documents
   '.pdf', '.doc', '.docx', '.txt'
 ]);
@@ -30,6 +30,8 @@ const ALLOWED_MIME_TYPES = new Set([
   'video/mp4',
   'video/webm',
   'video/ogg',
+  'video/quicktime',
+  'video/x-m4v',
   // Documents
   'application/pdf',
   'application/msword',
@@ -70,7 +72,7 @@ const fileFilter = (req, file, cb) => {
 const upload = multer({
   storage: storage,
   limits: {
-    fileSize: 50 * 1024 * 1024 // 50MB maximum payload
+    fileSize: 150 * 1024 * 1024 // 150MB maximum payload for video & media uploads
   },
   fileFilter: fileFilter
 });

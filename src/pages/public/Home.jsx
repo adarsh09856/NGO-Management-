@@ -108,10 +108,13 @@ export default function Home() {
           position="top-4 right-4 sm:top-6 sm:right-6"
         />
 
-        {/* Background with Live Image Support */}
+        {/* Background with Live Image Support (Auto-fit edge-to-edge without zooming/cropping) */}
         <div
-          className="absolute inset-0 opacity-35 mix-blend-luminosity bg-cover bg-center pointer-events-none scale-105 transition-all duration-1000"
-          style={{ backgroundImage: `url('${liveSettings.home_hero_image || 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1800&q=85'}')` }}
+          className="absolute inset-0 opacity-35 mix-blend-luminosity bg-center bg-no-repeat pointer-events-none transition-all duration-1000"
+          style={{
+            backgroundImage: `url('${liveSettings.home_hero_image || 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1800&q=85'}')`,
+            backgroundSize: '100% 100%'
+          }}
         />
         {/* Ambient Radiant Glow & Vignette */}
         <div className="absolute inset-0 bg-radial-vignette opacity-80 pointer-events-none" />
@@ -1028,14 +1031,38 @@ export default function Home() {
             >
               <X className="w-5 h-5" />
             </button>
-            <div className="aspect-video w-full">
-              <iframe
-                className="w-full h-full"
-                src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1"
-                title="Monastery Documentary"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+            <div className="aspect-video w-full bg-black">
+              {(() => {
+                const rawUrl = (liveSettings.home_doc_video_url || liveSettings.doc_video_url || '').trim();
+                const isUploadedVideo = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(rawUrl) || rawUrl.startsWith('/uploads/');
+                if (isUploadedVideo) {
+                  return (
+                    <video
+                      className="w-full h-full object-contain"
+                      src={rawUrl}
+                      controls
+                      autoPlay
+                      playsInline
+                    />
+                  );
+                }
+                const ytMatch = rawUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|shorts\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/i);
+                const vmMatch = rawUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+                const embedSrc = ytMatch?.[1]
+                  ? `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0`
+                  : vmMatch?.[1]
+                    ? `https://player.vimeo.com/video/${vmMatch[1]}?autoplay=1`
+                    : (rawUrl || 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1');
+                return (
+                  <iframe
+                    className="w-full h-full"
+                    src={embedSrc}
+                    title="Monastery Documentary"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                );
+              })()}
             </div>
           </div>
         </div>,

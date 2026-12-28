@@ -221,13 +221,25 @@ export default function Gallery() {
 
             {isVideo(lightboxItem) ? (
               <div className="aspect-video w-full bg-black">
-                <iframe
-                  className="w-full h-full"
-                  src={getEmbedUrl(lightboxItem.media_url)}
-                  title={lightboxItem.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+                {lightboxItem.media_type === 'video_upload' ||
+                /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(lightboxItem.media_url || '') ||
+                (lightboxItem.media_url || '').startsWith('/uploads/') ? (
+                  <video
+                    className="w-full h-full object-contain"
+                    src={lightboxItem.media_url}
+                    controls
+                    autoPlay
+                    playsInline
+                  />
+                ) : (
+                  <iframe
+                    className="w-full h-full"
+                    src={getEmbedUrl(lightboxItem.media_url)}
+                    title={lightboxItem.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                )}
               </div>
             ) : (
               <div className="max-h-[75vh] flex items-center justify-center bg-black overflow-hidden">

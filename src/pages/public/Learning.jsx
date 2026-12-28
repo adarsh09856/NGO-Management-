@@ -66,21 +66,21 @@ export default function Learning() {
 
   const displayList = materials.length > 0 ? materials : defaultMaterials;
 
+  const isUploadedVideoFile = (url = '') =>
+    /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url.trim()) || url.trim().startsWith('/uploads/');
+
   const getEmbedUrl = (url) => {
     if (!url) return '';
-    if (url.includes('youtube.com/watch?v=')) {
-      const id = url.split('v=')[1]?.split('&')[0];
-      return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+    const trimmed = url.trim();
+    const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|shorts\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/i);
+    if (ytMatch?.[1]) {
+      return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
     }
-    if (url.includes('youtu.be/')) {
-      const id = url.split('youtu.be/')[1]?.split('?')[0];
-      return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+    const vmMatch = trimmed.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+    if (vmMatch?.[1]) {
+      return `https://player.vimeo.com/video/${vmMatch[1]}?autoplay=1`;
     }
-    if (url.includes('vimeo.com/')) {
-      const id = url.split('vimeo.com/')[1]?.split('?')[0];
-      return `https://player.vimeo.com/video/${id}?autoplay=1`;
-    }
-    return url;
+    return trimmed;
   };
 
   return (
@@ -250,13 +250,23 @@ export default function Learning() {
             </button>
 
             <div className="aspect-video w-full bg-black">
-              <iframe
-                className="w-full h-full"
-                src={getEmbedUrl(activeVideo.media_url)}
-                title={activeVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              {isUploadedVideoFile(activeVideo.media_url) ? (
+                <video
+                  className="w-full h-full object-contain"
+                  src={activeVideo.media_url}
+                  controls
+                  autoPlay
+                  playsInline
+                />
+              ) : (
+                <iframe
+                  className="w-full h-full"
+                  src={getEmbedUrl(activeVideo.media_url)}
+                  title={activeVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
             </div>
 
             <div className="p-6 bg-[#070A12] text-white space-y-2 border-t border-[#D4AF37]/30">
