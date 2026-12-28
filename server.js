@@ -127,6 +127,26 @@ process.on('uncaughtException', (err) => {
 async function autoMigrateBhutanAssets() {
   try {
     const { pool } = require('./config/db');
+    // Clean up any legacy off-theme stock image URLs in existing DB rows
+    const offThemeTables = [
+      ['campaigns', 'banner_image'],
+      ['blog_posts', 'cover_image'],
+      ['gallery', 'thumbnail_url'],
+      ['news_events', 'banner_image'],
+      ['learning_materials', 'thumbnail_url'],
+      ['system_settings', 'setting_value']
+    ];
+    for (const [tbl, col] of offThemeTables) {
+      try {
+        await pool.query(
+          `UPDATE ${tbl} SET ${col} = 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80' WHERE ${col} LIKE '%1578632767115%'`
+        );
+        await pool.query(
+          `UPDATE ${tbl} SET ${col} = 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=1200&q=80' WHERE ${col} LIKE '%1577717903315%'`
+        );
+      } catch (_) {}
+    }
+
     // Check if campaigns already have data
     const [existing] = await pool.query('SELECT COUNT(*) as count FROM campaigns');
     if (existing[0]?.count > 0) {
@@ -138,8 +158,8 @@ async function autoMigrateBhutanAssets() {
     // Only populate if empty
     await pool.query(`UPDATE campaigns SET banner_image = 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80' WHERE (banner_image IS NULL OR banner_image = '') AND id = 1`);
     await pool.query(`UPDATE campaigns SET banner_image = 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=1200&q=80' WHERE (banner_image IS NULL OR banner_image = '') AND id = 2`);
-    await pool.query(`UPDATE campaigns SET banner_image = 'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?auto=format&fit=crop&w=1200&q=80' WHERE (banner_image IS NULL OR banner_image = '') AND id = 3`);
-    await pool.query(`UPDATE campaigns SET banner_image = 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1200&q=80' WHERE (banner_image IS NULL OR banner_image = '') AND id = 4`);
+    await pool.query(`UPDATE campaigns SET banner_image = 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=1200&q=80' WHERE (banner_image IS NULL OR banner_image = '') AND id = 3`);
+    await pool.query(`UPDATE campaigns SET banner_image = 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80' WHERE (banner_image IS NULL OR banner_image = '') AND id = 4`);
 
     console.log('✅ Automated Bhutanese media assets initialized for empty database.');
   } catch (err) {

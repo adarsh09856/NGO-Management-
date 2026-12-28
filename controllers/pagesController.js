@@ -62,7 +62,7 @@ async function getPages(req, res, next) {
             'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
             JSON.stringify([
               { url: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800', caption: 'Consecration ceremony of the Great Peace Stupa pinnacle' },
-              { url: 'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?w=800', caption: '108 Bronze Prayer Wheels installed along outer circumambulation path' },
+              { url: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=800', caption: '108 Bronze Prayer Wheels installed along outer circumambulation path' },
               { url: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=800', caption: 'Twilight butter lamp offering at the stupa sanctum' }
             ]),
             JSON.stringify({ facebook: 'https://facebook.com', youtube: 'https://youtube.com', instagram: '', whatsapp: '' }),
@@ -94,7 +94,7 @@ async function getPages(req, res, next) {
             'Butter Lamps',
             'Daily consecration of 108 butter lamps dedicated to all sentient beings for the eradication of darkness and obstacles.',
             '༄༅། །Lighting a sacred butter lamp represents the illumination of primordial wisdom and the dispelling of the darkness of ignorance.\n\nIn our monastery shrine, butter lamps burn continuously day and night, consecrated by prayers recited for world peace, longevity, and liberation.',
-            'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?auto=format&fit=crop&w=1600&q=80',
+            'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=1600&q=80',
             null,
             JSON.stringify([]),
             JSON.stringify({}),

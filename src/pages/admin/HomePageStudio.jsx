@@ -55,7 +55,7 @@ export default function HomePageStudio() {
     home_doc_title: 'From Sacred Lineage to Global World Peace',
     home_doc_desc: 'Nestled in the tranquil Himalayan foothills of Gelephu, Bhutan, Drodul Phendey Ling Foundation brings together revered Buddhist masters, dedicated monk scholars, and international patrons to preserve centuries-old Tibetan Buddhist heritage and complete the historic Great Druk Wangyel Peace Stupa.',
     home_doc_video_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    home_doc_image: 'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?auto=format&fit=crop&w=1200&q=80',
+    home_doc_image: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=1200&q=80',
     home_doc_duration: 'Duration: 12 mins · 4K Cinema',
     home_doc_btn1_text: 'WATCH FULL FILM',
     home_doc_btn2_text: 'PHOTO ARCHIVES',
@@ -89,7 +89,7 @@ export default function HomePageStudio() {
     home_butterlamp_desc: 'Submit personal prayer intentions and names of loved ones. Our resident Shedra monks chant consecrated prayers and illuminate 108 brass butter lamps in the holy shrine altar.',
     home_butterlamp_cta_text: 'OFFER BUTTER LAMPS NOW',
     home_butterlamp_cta_link: '/prayer-request',
-    home_butterlamp_image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1200&q=80',
+    home_butterlamp_image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80',
 
     // 7. Learning Discourses
     home_learning_pill: 'Digital Dharma Library',

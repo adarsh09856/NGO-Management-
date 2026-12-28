@@ -82,7 +82,7 @@ export default function Blog() {
       slug: 'merit-butter-lamp-offerings',
       title: 'The Merit of 108 Butter Lamp Offerings for World Peace',
       summary: 'How the light of butter lamps dispels the darkness of ignorance and generates merit for all sentient beings.',
-      cover_image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1200&q=80',
+      cover_image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80',
       published_at: '2026-08-25',
       author_name: 'Dechen Wangmo',
       tags: 'Butter Lamps, Puja',

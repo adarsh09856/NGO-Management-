@@ -513,8 +513,8 @@ export default function Home() {
             [
               { title: 'Great Druk Wangyel Peace Stupa', target: 5000000, raised: 3485000, percent: 70, img: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80' },
               { title: 'Shedra Monastic University Expansion', target: 3000000, raised: 1850000, percent: 62, img: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' },
-              { title: 'Sangha Daily Food & Health Care', target: 1200000, raised: 890000, percent: 74, img: 'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?auto=format&fit=crop&w=800&q=80' },
-              { title: '108 Consecrated Butter Lamp Fund', target: 500000, raised: 425000, percent: 85, img: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80' },
+              { title: 'Sangha Daily Food & Health Care', target: 1200000, raised: 890000, percent: 74, img: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' },
+              { title: '108 Consecrated Butter Lamp Fund', target: 500000, raised: 425000, percent: 85, img: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80' },
             ].map((c, idx) => (
               <div key={idx} className="glass-luxury-card overflow-hidden rounded-2xl flex flex-col justify-between group border border-gray-200/80">
                 <div>
@@ -569,7 +569,7 @@ export default function Home() {
               onClick={() => setVideoModalOpen(true)}
             >
               <img
-                src={liveSettings.doc_poster_image || 'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?auto=format&fit=crop&w=1200&q=80'}
+                src={liveSettings.doc_poster_image || 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=1200&q=80'}
                 alt="Sacred Monastery Documentary"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-85"
               />
@@ -755,7 +755,7 @@ export default function Home() {
         <div className="bg-gradient-to-r from-[#070A12] via-[#1A0A0F] to-[#070A12] rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl border border-[#D4AF37]/40">
           <div
             className="absolute inset-0 opacity-20 bg-cover bg-center pointer-events-none mix-blend-luminosity"
-            style={{ backgroundImage: `url('https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1200&q=80')` }}
+            style={{ backgroundImage: `url('https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80')` }}
           />
           <div className="relative z-10 max-w-2xl space-y-4">
             <div className="inline-flex items-center space-x-2 bg-amber-500/20 border border-amber-500/40 text-amber-300 px-3.5 py-1.5 rounded-full text-xs font-bold">
@@ -972,7 +972,7 @@ export default function Home() {
             [
               { title: 'Consecration of the Great Relic Chamber in Gelephu', summary: 'Venerable Rinpoches gathered to consecrate the sacred relic chamber housing ancient texts, stupa relics, and tsa-tsas.', date: '2026-09-01', slug: 'consecration-relic-chamber', img: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80' },
               { title: 'The Spiritual Significance of 108 Prayer Wheels', summary: 'Each rotation of the 108 prayer wheels around the Great Peace Stupa radiates millions of Om Mani Padme Hum mantras.', date: '2026-08-20', slug: 'significance-108-prayer-wheels', img: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' },
-              { title: 'Cultivating Bodhicitta in Contemporary Daily Life', summary: 'Essential instructions on integrating compassion, mindful awareness, and meritorious deeds into busy modern schedules.', date: '2026-08-10', slug: 'cultivating-bodhicitta', img: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80' },
+              { title: 'Cultivating Bodhicitta in Contemporary Daily Life', summary: 'Essential instructions on integrating compassion, mindful awareness, and meritorious deeds into busy modern schedules.', date: '2026-08-10', slug: 'cultivating-bodhicitta', img: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80' },
             ].map((b, idx) => (
               <article key={idx} className="glass-luxury-card overflow-hidden rounded-2xl flex flex-col justify-between group border border-gray-200/80">
                 <div>

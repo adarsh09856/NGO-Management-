@@ -250,7 +250,7 @@ INSERT INTO system_settings (setting_key, setting_value, description, group_name
 ('news_hero_tibetan', '༄༅། །དགེ་ལུགས་ཀྱི་མཛད་སྒོ་དང་གསལ་བསྒྲགས།', 'News Tibetan script title', 'news'),
 ('news_hero_title', 'Auspicious Ceremonies & Dharma Teachings', 'News hero title', 'news'),
 ('news_hero_subtitle', 'Stay aligned with monthly astrological tsog offerings, peace stupa consecrations, and open discourses by Khenpo Tashi Dorji in Gelephu, Bhutan.', 'News hero subtitle', 'news'),
-('news_hero_image', 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1200&q=80', 'News hero background image URL', 'news'),
+('news_hero_image', 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80', 'News hero background image URL', 'news'),
 ('news_cta_label', 'Upcoming Pujas', 'News CTA label', 'news'),
 ('news_cta_url', '/prayer-request', 'News CTA URL', 'news'),
 

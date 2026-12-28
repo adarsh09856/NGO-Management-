@@ -59,7 +59,7 @@ export default function NewsEvents() {
       event_date: '2026-08-28',
       event_time: '08:00 AM - 05:00 PM',
       location: 'Gelephu Stupa Grounds, Sarpang, Bhutan',
-      banner_image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1200&q=80',
+      banner_image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80',
       summary: 'Annual Guru Rinpoche sacred feast gathering and blessing for global peace, environmental healing, and harmony of all sentient beings.'
     },
     {
@@ -196,7 +196,7 @@ export default function NewsEvents() {
                     {/* Event Banner & Badge */}
                     <div className="relative h-56 overflow-hidden bg-[#1A0B0E]">
                       <img
-                        src={item.banner_image || 'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?w=800'}
+                        src={item.banner_image || 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=800'}
                         alt={item.title}
                         onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800'; }}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
