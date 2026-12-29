@@ -61,7 +61,7 @@ export default function Home() {
           setCampaigns(campaignsRes.data.data);
         }
         if (blogRes.data?.success && blogRes.data.data?.length > 0) {
-          setRecentBlogs(blogRes.data.data.slice(0, 4));
+          setRecentBlogs(blogRes.data.data.slice(0, 3));
         }
         if (videoRes.data?.success && videoRes.data.data?.length > 0) {
           setRecentVideos(videoRes.data.data.slice(0, 4));
@@ -399,8 +399,8 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Campaign Cards Grid (4 per row on desktop) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Campaign Cards Grid (3 per row on desktop) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {campaigns.filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || '')).length > 0 ? (
             campaigns
               .filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || ''))
@@ -807,7 +807,8 @@ export default function Home() {
             [
               { title: 'The Heart Sutra & Nagarjuna Philosophy', instructor: 'Khenpo Tashi Dorji', category: 'Madhyamaka', duration: 42, thumb: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80' },
               { title: 'The 37 Practices of a Bodhisattva', instructor: 'Lopen Sonam Wangdi', category: 'Bodhicitta', duration: 35, thumb: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' },
-              { title: 'Calm Abiding (Shamatha) Meditation Instructions', instructor: 'Khenpo Karma Thinley', category: 'Meditation', duration: 28, thumb: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' }
+              { title: 'Calm Abiding (Shamatha) Meditation Instructions', instructor: 'Khenpo Karma Thinley', category: 'Meditation', duration: 28, thumb: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' },
+              { title: 'Sacred Monastic Chanting & Arya Tara Mantras', instructor: 'Shedra Resident Sangha', category: 'Chanting', duration: 32, thumb: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80' }
             ].map((v, i) => (
               <div key={i} className="glass-luxury-card overflow-hidden rounded-2xl flex flex-col justify-between group border border-gray-200/80">
                 <div>
@@ -861,7 +862,7 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {recentBlogs.length > 0 ? (
             recentBlogs.map((blog) => (
               <article
