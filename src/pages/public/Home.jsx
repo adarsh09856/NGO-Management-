@@ -18,6 +18,8 @@ export default function Home() {
   const [donateAmount, setDonateAmount] = useState(1000);
   const [donateFrequency, setDonateFrequency] = useState('one_time');
   const [selectedCauseTitle, setSelectedCauseTitle] = useState('Butter Lamp Fund');
+  const [donateModalMode, setDonateModalMode] = useState('all');
+  const [selectedCampaignId, setSelectedCampaignId] = useState(1);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
 
   // Dynamic Data States
@@ -59,10 +61,10 @@ export default function Home() {
           setCampaigns(campaignsRes.data.data);
         }
         if (blogRes.data?.success && blogRes.data.data?.length > 0) {
-          setRecentBlogs(blogRes.data.data.slice(0, 3));
+          setRecentBlogs(blogRes.data.data.slice(0, 4));
         }
         if (videoRes.data?.success && videoRes.data.data?.length > 0) {
-          setRecentVideos(videoRes.data.data.slice(0, 3));
+          setRecentVideos(videoRes.data.data.slice(0, 4));
         }
         if (settingsRes.data?.success && settingsRes.data.data) {
           setLiveSettings((prev) => ({ ...prev, ...settingsRes.data.data }));
@@ -85,9 +87,11 @@ export default function Home() {
     return () => window.removeEventListener('ngo:settings-updated', handleSettingsUpdate);
   }, []);
 
-  const handleOpenDonate = (causeTitle = 'Great Druk Wangyel Peace Stupa', defaultAmt = 1000) => {
+  const handleOpenDonate = (causeTitle = 'Butter Lamp Fund', defaultAmt = 1000, mode = 'all', campId = 1) => {
     setSelectedCauseTitle(causeTitle);
     setDonateAmount(defaultAmt);
+    setDonateModalMode(mode);
+    setSelectedCampaignId(campId);
     setDonateModalOpen(true);
   };
 
@@ -105,16 +109,16 @@ export default function Home() {
           position="top-4 right-4 sm:top-6 sm:right-6"
         />
 
-        {/* Background with Live Image Support (Auto-fit edge-to-edge without zooming/cropping) */}
+        {/* Background with Live Image Support (Full natural color, auto-fit without zooming or B&W filter) */}
         <div
-          className="absolute inset-0 opacity-35 mix-blend-luminosity bg-center bg-no-repeat pointer-events-none transition-all duration-1000"
+          className="absolute inset-0 opacity-80 bg-center bg-no-repeat pointer-events-none transition-all duration-1000"
           style={{
-            backgroundImage: `url('${liveSettings.home_hero_image || 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1800&q=85'}')`,
+            backgroundImage: `url('${liveSettings.home_hero_image || 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1920&q=85'}')`,
             backgroundSize: '100% 100%'
           }}
         />
-        {/* Ambient Radiant Glow & Vignette */}
-        <div className="absolute inset-0 bg-radial-vignette opacity-80 pointer-events-none" />
+        {/* Soft Readability Gradient (preserves full color of hero image) */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#070A12]/80 via-[#070A12]/45 to-[#070A12]/20 pointer-events-none" />
         <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#D4AF37]/10 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-[#721C24]/30 blur-3xl pointer-events-none" />
 
@@ -266,9 +270,9 @@ export default function Home() {
                 </span>
               </div>
 
-              {/* Action Button (Opens popup with full Offering Fund & Sub-Options) */}
+              {/* Action Button (Opens popup with ONLY Butter Lamp Fund & its sub-options) */}
               <button
-                onClick={() => handleOpenDonate('Butter Lamp Fund', donateAmount)}
+                onClick={() => handleOpenDonate('Butter Lamp Fund', donateAmount, 'butter_lamp_only', 4)}
                 className="w-full monastic-maroon-btn py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center space-x-2 shadow-xl border border-[#D4AF37]/50 cursor-pointer"
               >
                 <Heart className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
@@ -395,8 +399,8 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Campaign Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Campaign Cards Grid (4 per row on desktop) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {campaigns.filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || '')).length > 0 ? (
             campaigns
               .filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || ''))
@@ -433,8 +437,8 @@ export default function Home() {
                   </div>
                   <div className="p-5 pt-0">
                     <button
-                      onClick={() => handleOpenDonate(c.title, 1000)}
-                      className="w-full monastic-maroon-btn py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm"
+                      onClick={() => handleOpenDonate(c.title, 1000, 'project_only', c.id)}
+                      className="w-full monastic-maroon-btn py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                     >
                       <Heart className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]" />
                       <span>Sponsor Cause</span>
@@ -471,8 +475,8 @@ export default function Home() {
                 </div>
                 <div className="p-5 pt-0">
                   <button
-                    onClick={() => handleOpenDonate(c.title, 1000)}
-                    className="w-full monastic-maroon-btn py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm"
+                    onClick={() => handleOpenDonate(c.title, 1000, 'project_only', idx + 1)}
+                    className="w-full monastic-maroon-btn py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                   >
                     <Heart className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]" />
                     <span>Sponsor Cause</span>
@@ -757,7 +761,7 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {recentVideos.length > 0 ? (
             recentVideos.map((video) => (
               <div
@@ -801,8 +805,8 @@ export default function Home() {
             ))
           ) : (
             [
-              { title: 'The Heart Sutra & Nagarjuna Philosophy', instructor: 'Khenpo Tashi Dorji', category: 'Madhyamaka', duration: 42, thumb: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=800&q=80' },
-              { title: 'The 37 Practices of a Bodhisattva', instructor: 'Lopen Sonam Wangdi', category: 'Bodhicitta', duration: 35, thumb: 'https://images.unsplash.com/photo-1560707303-4e980ce876ad?auto=format&fit=crop&w=800&q=80' },
+              { title: 'The Heart Sutra & Nagarjuna Philosophy', instructor: 'Khenpo Tashi Dorji', category: 'Madhyamaka', duration: 42, thumb: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80' },
+              { title: 'The 37 Practices of a Bodhisattva', instructor: 'Lopen Sonam Wangdi', category: 'Bodhicitta', duration: 35, thumb: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' },
               { title: 'Calm Abiding (Shamatha) Meditation Instructions', instructor: 'Khenpo Karma Thinley', category: 'Meditation', duration: 28, thumb: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' }
             ].map((v, i) => (
               <div key={i} className="glass-luxury-card overflow-hidden rounded-2xl flex flex-col justify-between group border border-gray-200/80">
@@ -857,7 +861,7 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {recentBlogs.length > 0 ? (
             recentBlogs.map((blog) => (
               <article
@@ -1005,6 +1009,8 @@ export default function Home() {
           initialAmount={donateAmount}
           initialType={donateFrequency}
           causeTitle={selectedCauseTitle}
+          defaultCampaignId={selectedCampaignId}
+          mode={donateModalMode}
           onClose={() => setDonateModalOpen(false)}
         />
       )}

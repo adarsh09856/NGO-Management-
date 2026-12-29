@@ -223,10 +223,18 @@ export default function Navbar({ onOpenDonate }) {
       <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 sm:py-3.5 flex items-center justify-between gap-2 lg:gap-6">
         {/* Brand Crest & Logo */}
         <Link to="/" className="flex items-center space-x-2 sm:space-x-3 group min-w-0 flex-1 lg:flex-initial lg:flex-shrink-0">
-          <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#1A0B0E] via-[#4A0E17] to-[#1A0B0E] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg ring-2 ring-[#D4AF37]/20 group-hover:scale-105 group-hover:border-amber-300 transition-all flex-shrink-0">
-            <span className="text-[#D4AF37] text-base sm:text-xl font-serif font-bold group-hover:rotate-180 transition-transform duration-700">
-              ☸
-            </span>
+          <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#1A0B0E] via-[#4A0E17] to-[#1A0B0E] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg ring-2 ring-[#D4AF37]/20 group-hover:scale-105 group-hover:border-amber-300 transition-all flex-shrink-0 overflow-hidden">
+            {liveSettings.site_logo ? (
+              <img
+                src={liveSettings.site_logo}
+                alt={liveSettings.site_name || 'Drodul Phendey Ling'}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-[#D4AF37] text-base sm:text-xl font-serif font-bold group-hover:rotate-180 transition-transform duration-700">
+                ☸
+              </span>
+            )}
           </div>
           <div className="min-w-0">
             <h1 className="font-serif-brand font-bold text-[11px] xs:text-xs sm:text-sm xl:text-base text-[#0F172A] tracking-wider leading-tight truncate group-hover:text-[#721C24] transition-colors">

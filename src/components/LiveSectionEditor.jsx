@@ -384,17 +384,17 @@ export default function LiveSectionEditor({
       hasCards: false
     },
     header: {
-      title: 'Header, Top Bar & Announcement',
+      title: 'Header, Logo & Announcement',
       studio: '/admin/site-settings#header',
       hasActions: true,
-      hasMedia: false,
+      hasMedia: true,
       hasCards: false
     },
     navbar: {
-      title: 'Header, Top Bar & Announcement',
+      title: 'Header, Logo & Announcement',
       studio: '/admin/site-settings#header',
       hasActions: true,
-      hasMedia: false,
+      hasMedia: true,
       hasCards: false
     },
     footer: {
@@ -2866,9 +2866,47 @@ export default function LiveSectionEditor({
                 {/* ---------------------------------------------------- */}
                 {activeTab === 'MEDIA' && (
                   <div className="space-y-4">
+                    {/* Header / Navbar Website Logo Upload */}
+                    {(sectionKey === 'header' || sectionKey === 'navbar') && (
+                      <div className="space-y-3">
+                        <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
+                          <strong>Recommended Logo Size:</strong> 256 × 256 px (1:1 Square PNG or SVG with transparent background).
+                        </div>
+                        <label className="block text-xs font-bold text-slate-700">Website Logo Image URL / Upload</label>
+                        {form.site_logo && (
+                          <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-[#D4AF37] bg-slate-900 flex items-center justify-center">
+                            <img src={form.site_logo} alt="Site Logo Preview" className="w-full h-full object-cover" />
+                          </div>
+                        )}
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={form.site_logo || ''}
+                            onChange={(e) => updateField('site_logo', e.target.value)}
+                            placeholder="https://... or /uploads/... (leave blank for default ☸)"
+                            className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs"
+                          />
+                          <label className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 flex-shrink-0 transition-colors">
+                            <UploadCloud className="w-4 h-4" />
+                            <span>{uploading ? 'Uploading...' : 'Upload'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleImageUpload(e, 'site_logo')}
+                              className="hidden"
+                              disabled={uploading}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Hero Background Image */}
                     {sectionKey === 'hero' && (
                       <div className="space-y-3">
+                        <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
+                          <strong>Recommended Hero Banner Size:</strong> <code>1920 × 720 px</code> (Widescreen 16:6). Displays in full natural color, auto-fitted edge-to-edge without zooming or cropping.
+                        </div>
                         <label className="block text-xs font-bold text-slate-700">Hero Background Banner Image</label>
                         {form.home_hero_image && (
                           <div className="relative rounded-xl overflow-hidden aspect-video max-h-48 border border-slate-200 bg-slate-900">

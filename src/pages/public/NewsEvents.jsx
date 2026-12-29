@@ -81,7 +81,7 @@ export default function NewsEvents() {
       event_date: '2026-09-12',
       event_time: '02:00 PM - 04:30 PM',
       location: 'Shedra Assembly Hall, Gelephu',
-      banner_image: 'https://images.unsplash.com/photo-1560707303-4e980ce876ad?auto=format&fit=crop&w=1200&q=80',
+      banner_image: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=1200&q=80',
       summary: 'Special weekend transmission on cultivating genuine Bodhicitta and patience in difficult times, open to resident scholars and public devotees.'
     },
     {
@@ -92,7 +92,7 @@ export default function NewsEvents() {
       event_date: '2026-09-20',
       event_time: '06:30 PM - 08:00 PM',
       location: 'Online Live Broadcast (Zoom)',
-      banner_image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1200&q=80',
+      banner_image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80',
       summary: 'Live guided Shamatha mindfulness meditation and interactive Q&A directly with senior Lopens of Drodul Phendey Ling Shedra.'
     }
   ];

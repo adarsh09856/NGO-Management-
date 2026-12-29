@@ -17,7 +17,8 @@ export default function DonationModal({
   defaultAmount = 1000,
   initialAmount,
   initialType = 'one_time',
-  causeTitle = 'Great Druk Wangyel Peace Stupa'
+  causeTitle = 'Great Druk Wangyel Peace Stupa',
+  mode = 'all' // 'butter_lamp_only' | 'project_only' | 'all'
 }) {
   const { success, error } = useToast();
 
@@ -560,80 +561,94 @@ export default function DonationModal({
               </div>
             </div>
 
-            {/* Sacred Fund & Sub-Options Selection (Controlled via Admin -> Offering Funds) */}
-            <div className="space-y-2.5">
-              <div>
-                <label className="block text-[10.5px] font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Select Sacred Offering Fund
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {offeringFunds.map((fund, fIdx) => {
-                    const isSelected = activeFund?.id === fund.id;
-                    return (
-                      <div
-                        key={fund.id || fIdx}
-                        onClick={() => {
-                          setSelectedFundId(fund.id);
-                          setSelectedSubOptionId('');
-                          setDonationFor(fund.name);
-                          setCampaignId(fIdx + 1);
-                        }}
-                        className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
-                          isSelected
-                            ? 'border-[#D4AF37] bg-amber-50/80 shadow-sm ring-1 ring-[#D4AF37]/50'
-                            : 'border-gray-200 bg-white hover:border-[#D4AF37]/50'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-0.5">
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">
-                            {(fund.subOptions || []).length} Options
-                          </span>
-                          {isSelected && <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />}
-                        </div>
-                        <p className="font-bold text-[11.5px] text-[#1A0B0E] line-clamp-1">{fund.name}</p>
-                        <p className="text-[9.5px] text-gray-500 line-clamp-1 font-sans">{fund.tagline}</p>
-                      </div>
-                    );
-                  })}
-                </div>
+            {/* Sacred Fund & Sub-Options Selection (Respects modal mode: butter_lamp_only vs project_only vs all) */}
+            {mode === 'project_only' ? (
+              <div className="p-3 rounded-xl border border-[#D4AF37] bg-amber-50/70 space-y-1">
+                <span className="text-[9.5px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                  Selected Project / Cause
+                </span>
+                <p className="font-bold text-sm text-[#1A0B0E] pt-1">{donationFor}</p>
+                <p className="text-[11px] text-gray-600 font-sans">
+                  Your entire contribution goes directly toward this specific project.
+                </p>
               </div>
-
-              {/* Sub-Options for the selected Fund */}
-              {activeSubOptions.length > 0 && (
-                <div className="p-2.5 rounded-xl bg-[#FAF5F0] border border-[#D4AF37]/30 space-y-1.5">
-                  <label className="block text-[10px] font-bold text-[#721C24] uppercase tracking-wider">
-                    Choose {activeFund?.name} Sub-Option
-                  </label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {activeSubOptions.map((opt) => {
-                      const isOptSelected = selectedSubOptionId === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedSubOptionId(opt.id);
-                            setDonationFor(`${activeFund.name} — ${opt.label}`);
-                            setSelectedPreset(Number(opt.amount) || 500);
-                            setCustomAmount('');
-                          }}
-                          className={`p-2 rounded-lg text-left border transition-all cursor-pointer ${
-                            isOptSelected
-                              ? 'bg-gradient-to-r from-[#4A0E17] to-[#721C24] text-white border-[#D4AF37] shadow-sm'
-                              : 'bg-white text-gray-800 border-gray-200 hover:border-[#D4AF37]'
-                          }`}
-                        >
-                          <div className="text-[11px] font-bold leading-tight truncate">{opt.label}</div>
-                          <div className={`text-[10.5px] font-mono font-bold mt-0.5 ${isOptSelected ? 'text-[#D4AF37]' : 'text-[#721C24]'}`}>
-                            {currencySymbol} {Number(opt.amount || 0).toLocaleString()}
+            ) : (
+              <div className="space-y-2.5">
+                {mode !== 'butter_lamp_only' && (
+                  <div>
+                    <label className="block text-[10.5px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                      Select Sacred Offering Fund
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {offeringFunds.map((fund, fIdx) => {
+                        const isSelected = activeFund?.id === fund.id;
+                        return (
+                          <div
+                            key={fund.id || fIdx}
+                            onClick={() => {
+                              setSelectedFundId(fund.id);
+                              setSelectedSubOptionId('');
+                              setDonationFor(fund.name);
+                              setCampaignId(fIdx + 1);
+                            }}
+                            className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
+                              isSelected
+                                ? 'border-[#D4AF37] bg-amber-50/80 shadow-sm ring-1 ring-[#D4AF37]/50'
+                                : 'border-gray-200 bg-white hover:border-[#D4AF37]/50'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-0.5">
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">
+                                {(fund.subOptions || []).length} Options
+                              </span>
+                              {isSelected && <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />}
+                            </div>
+                            <p className="font-bold text-[11.5px] text-[#1A0B0E] line-clamp-1">{fund.name}</p>
+                            <p className="text-[9.5px] text-gray-500 line-clamp-1 font-sans">{fund.tagline}</p>
                           </div>
-                        </button>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+
+                {/* Sub-Options for the selected Fund (or Butter Lamp Fund only) */}
+                {activeSubOptions.length > 0 && (
+                  <div className="p-2.5 rounded-xl bg-[#FAF5F0] border border-[#D4AF37]/30 space-y-1.5">
+                    <label className="block text-[10px] font-bold text-[#721C24] uppercase tracking-wider">
+                      Choose {activeFund?.name} Option
+                    </label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {activeSubOptions.map((opt) => {
+                        const isOptSelected = selectedSubOptionId === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedSubOptionId(opt.id);
+                              setDonationFor(`${activeFund.name} — ${opt.label}`);
+                              setSelectedPreset(Number(opt.amount) || 500);
+                              setCustomAmount('');
+                            }}
+                            className={`p-2 rounded-lg text-left border transition-all cursor-pointer ${
+                              isOptSelected
+                                ? 'bg-gradient-to-r from-[#4A0E17] to-[#721C24] text-white border-[#D4AF37] shadow-sm'
+                                : 'bg-white text-gray-800 border-gray-200 hover:border-[#D4AF37]'
+                            }`}
+                          >
+                            <div className="text-[11px] font-bold leading-tight truncate">{opt.label}</div>
+                            <div className={`text-[10.5px] font-mono font-bold mt-0.5 ${isOptSelected ? 'text-[#D4AF37]' : 'text-[#721C24]'}`}>
+                              {currencySymbol} {Number(opt.amount || 0).toLocaleString()}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Currency & Presets */}
             <div>
