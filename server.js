@@ -147,6 +147,13 @@ async function autoMigrateBhutanAssets() {
       } catch (_) {}
     }
 
+    // Deactivate legacy Butter Lamp & World Peace Puja Sponsorship campaign card
+    try {
+      await pool.query(
+        `UPDATE campaigns SET is_active = 0 WHERE title LIKE '%Butter Lamp & World Peace Puja Sponsorship%'`
+      );
+    } catch (_) {}
+
     // Check if campaigns already have data
     const [existing] = await pool.query('SELECT COUNT(*) as count FROM campaigns');
     if (existing[0]?.count > 0) {

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 // Context & Hooks
 import { useAuth } from './context/AuthContext';
@@ -90,6 +90,14 @@ import StudentCertificates from './pages/student/StudentCertificates';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import NotFound from './pages/public/NotFound';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   const [donateModalOpen, setDonateModalOpen] = useState(false);
   const [liveEditorState, setLiveEditorState] = useState({
@@ -121,6 +129,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#1F2937] relative">
+      <ScrollToTop />
       <AmbientAuroraBackground />
       <Routes>
         {/* ========================================================= */}

@@ -397,8 +397,10 @@ export default function Home() {
 
         {/* Campaign Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {campaigns.length > 0 ? (
-            campaigns.map((c) => {
+          {campaigns.filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || '')).length > 0 ? (
+            campaigns
+              .filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || ''))
+              .map((c) => {
               const target = Number(c.target_amount || c.targetAmount || 1000000);
               const raised = Number(c.current_amount || c.currentAmount || 0);
               const pct = target > 0 ? Math.min(100, Math.round((raised / target) * 100)) : 0;
@@ -446,7 +448,6 @@ export default function Home() {
               { title: 'Great Druk Wangyel Peace Stupa', target: 5000000, raised: 3485000, percent: 70, img: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80' },
               { title: 'Shedra Monastic University Expansion', target: 3000000, raised: 1850000, percent: 62, img: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' },
               { title: 'Sangha Daily Food & Health Care', target: 1200000, raised: 890000, percent: 74, img: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' },
-              { title: '108 Consecrated Butter Lamp Fund', target: 500000, raised: 425000, percent: 85, img: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80' },
             ].map((c, idx) => (
               <div key={idx} className="glass-luxury-card overflow-hidden rounded-2xl flex flex-col justify-between group border border-gray-200/80">
                 <div>

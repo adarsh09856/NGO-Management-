@@ -70,19 +70,6 @@ export default function Donate() {
       raised: 890000,
       percent: 74,
       icon: Heart
-    },
-    {
-      id: 4,
-      title: '108 Butter Lamp Puja Sponsorship',
-      description: 'Consecrated evening prayers and 108 butter lamp lightings dedicated for global peace, obstacle clearance, and family health.',
-      image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80',
-      tag: 'Sacred Prayers & Pujas',
-      borderClass: 'border-t-rose-500',
-      pillClass: 'glow-pill-ruby',
-      target: 500000,
-      raised: 425000,
-      percent: 85,
-      icon: Flame
     }
   ];
 
@@ -117,8 +104,12 @@ export default function Donate() {
     return () => window.removeEventListener('ngo:settings-updated', handleUpdate);
   }, []);
 
-  const displayCauses = campaigns.length > 0
-    ? campaigns.map((c, i) => ({
+  const filteredCampaigns = campaigns.filter(
+    (c) => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || '')
+  );
+
+  const displayCauses = filteredCampaigns.length > 0
+    ? filteredCampaigns.map((c, i) => ({
         id: c.id,
         title: c.title,
         description: c.description,
