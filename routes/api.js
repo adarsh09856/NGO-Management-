@@ -129,15 +129,15 @@ router.delete('/learning/:id', authenticateToken, requirePermissionOrRole('cms:l
 // ==========================================
 // 5. DONATIONS & CAMPAIGNS
 // ==========================================
-router.get('/campaigns/public', donationCtrl.getCampaigns);
+router.get('/campaigns/public', donationCtrl.getPublicCampaigns);
 router.post('/donations/public-offering', publicFormRateLimiter, donationCtrl.submitPublicOffering);
 router.get('/tracking/:query', trackingCtrl.trackOffering);
 router.get('/tracking', trackingCtrl.trackOffering);
 router.get('/donations/campaigns', authenticateToken, donationCtrl.getCampaigns);
-router.post('/donations/campaigns', authenticateToken, requirePermission('donations:campaigns'), donationCtrl.createCampaign);
-router.put('/donations/campaigns/:id', authenticateToken, requirePermission('donations:campaigns'), donationCtrl.updateCampaign);
-router.delete('/donations/campaigns/:id', authenticateToken, requirePermission('donations:campaigns'), donationCtrl.deleteCampaign);
-router.put('/donations/campaigns/:id/status', authenticateToken, requirePermission('donations:campaigns'), donationCtrl.toggleCampaignStatus);
+router.post('/donations/campaigns', authenticateToken, requirePermissionOrRole('donations:campaigns', 'super_admin', 'admin', 'accountant'), donationCtrl.createCampaign);
+router.put('/donations/campaigns/:id', authenticateToken, requirePermissionOrRole('donations:campaigns', 'super_admin', 'admin', 'accountant'), donationCtrl.updateCampaign);
+router.delete('/donations/campaigns/:id', authenticateToken, requirePermissionOrRole('donations:campaigns', 'super_admin', 'admin', 'accountant'), donationCtrl.deleteCampaign);
+router.put('/donations/campaigns/:id/status', authenticateToken, requirePermissionOrRole('donations:campaigns', 'super_admin', 'admin', 'accountant'), donationCtrl.toggleCampaignStatus);
 
 router.post('/donations', authenticateToken, requirePermission('donations:create'), donationCtrl.addDonation);
 router.get('/donations', authenticateToken, requirePermission('donations:view'), donationCtrl.getAllDonations);

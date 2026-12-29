@@ -355,6 +355,24 @@ async function getCampaigns(req, res) {
   }
 }
 
+async function getPublicCampaigns(req, res) {
+  try {
+    const [campaigns] = await pool.query(
+      `SELECT c.*, 
+              COUNT(d.id) as donation_count,
+              COALESCE(SUM(d.amount), 0) as total_raised_computed
+       FROM campaigns c
+       LEFT JOIN donations d ON c.id = d.campaign_id AND d.payment_status = 'completed' AND d.is_deleted = 0
+       WHERE c.is_active = 1
+       GROUP BY c.id
+       ORDER BY c.is_featured DESC, c.id ASC`
+    );
+    return res.json({ success: true, data: campaigns });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to fetch public campaigns' });
+  }
+}
+
 let campaignCategoryEnsured = false;
 async function ensureCampaignCategoryColumn() {
   if (campaignCategoryEnsured) return;
@@ -1246,6 +1264,7 @@ module.exports = {
   deleteDonation,
   refundDonation,
   getCampaigns,
+  getPublicCampaigns,
   createCampaign,
   updateCampaign,
   deleteCampaign,
