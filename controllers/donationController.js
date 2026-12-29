@@ -355,8 +355,22 @@ async function getCampaigns(req, res) {
   }
 }
 
+let campaignCategoryEnsured = false;
+async function ensureCampaignCategoryColumn() {
+  if (campaignCategoryEnsured) return;
+  try {
+    await pool.query(`ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS category VARCHAR(120) DEFAULT 'Monastic Fund' AFTER currency`);
+  } catch (_) {
+    try {
+      await pool.query(`ALTER TABLE campaigns ADD COLUMN category VARCHAR(120) DEFAULT 'Monastic Fund' AFTER currency`);
+    } catch (_) {}
+  }
+  campaignCategoryEnsured = true;
+}
+
 async function createCampaign(req, res) {
   try {
+    await ensureCampaignCategoryColumn();
     const {
       title,
       description,
@@ -396,6 +410,7 @@ async function createCampaign(req, res) {
 
 async function updateCampaign(req, res) {
   try {
+    await ensureCampaignCategoryColumn();
     const { id } = req.params;
     const {
       title,

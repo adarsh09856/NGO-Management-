@@ -453,7 +453,7 @@ export default function Campaigns() {
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full p-2.5 rounded border border-gray-300"
+                  className="w-full p-2.5 rounded border border-gray-300 bg-white text-gray-900"
                 />
               </div>
 
@@ -467,7 +467,7 @@ export default function Campaigns() {
                       required
                       value={editTargetAmount}
                       onChange={(e) => setEditTargetAmount(e.target.value)}
-                      className="w-full pl-8 pr-2.5 py-2 rounded border border-gray-300 font-bold text-emerald-800"
+                      className="w-full pl-10 pr-2.5 py-2 rounded border border-gray-300 bg-white font-bold text-emerald-800"
                     />
                   </div>
                 </div>
@@ -476,7 +476,7 @@ export default function Campaigns() {
                   <select
                     value={editCurrency}
                     onChange={(e) => setEditCurrency(e.target.value)}
-                    className="w-full p-2 rounded border border-gray-300 bg-white"
+                    className="w-full p-2 rounded border border-gray-300 bg-white text-gray-900"
                   >
                     <option value="BTN">BTN (Nu. Bhutan)</option>
                     <option value="INR">INR (₹ India)</option>
@@ -492,7 +492,7 @@ export default function Campaigns() {
                   type="text"
                   value={editCategory}
                   onChange={(e) => setEditCategory(e.target.value)}
-                  className="w-full p-2 rounded border border-gray-300"
+                  className="w-full p-2 rounded border border-gray-300 bg-white text-gray-900"
                 />
               </div>
 
@@ -504,7 +504,7 @@ export default function Campaigns() {
                     value={editBannerImage}
                     onChange={(e) => setEditBannerImage(e.target.value)}
                     placeholder="https://... or upload"
-                    className="flex-1 p-2 rounded border border-gray-300 text-xs"
+                    className="flex-1 p-2 rounded border border-gray-300 bg-white text-gray-900 text-xs"
                   />
                   <label className="cursor-pointer px-3 py-2 bg-gray-100 hover:bg-gray-200 border rounded flex items-center gap-1 text-xs font-bold text-gray-700">
                     <UploadCloud className="w-3.5 h-3.5" />
@@ -525,7 +525,7 @@ export default function Campaigns() {
                   rows={3}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full p-2 rounded border border-gray-300"
+                  className="w-full p-2 rounded border border-gray-300 bg-white text-gray-900"
                 ></textarea>
               </div>
 

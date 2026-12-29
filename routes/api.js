@@ -379,20 +379,29 @@ router.get('/newsletter/subscribers', authenticateToken, requirePermissionOrRole
 // ==========================================
 // 16. GENERIC MEDIA UPLOAD (Videos, Docs & Images)
 // ==========================================
-router.post('/upload', authenticateToken, upload.single('file'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ success: false, message: 'No file uploaded' });
+router.post(
+  '/upload',
+  authenticateToken,
+  upload.fields([
+    { name: 'file', maxCount: 1 },
+    { name: 'image', maxCount: 1 }
+  ]),
+  (req, res) => {
+    const uploaded = req.files?.file?.[0] || req.files?.image?.[0] || req.file;
+    if (!uploaded) {
+      return res.status(400).json({ success: false, message: 'No file uploaded' });
+    }
+    const fileUrl = `/uploads/${uploaded.filename}`;
+    res.json({
+      success: true,
+      message: 'File uploaded successfully',
+      url: fileUrl,
+      filename: uploaded.filename,
+      mimetype: uploaded.mimetype,
+      size: uploaded.size
+    });
   }
-  const fileUrl = `/uploads/${req.file.filename}`;
-  res.json({
-    success: true,
-    message: 'File uploaded successfully',
-    url: fileUrl,
-    filename: req.file.filename,
-    mimetype: req.file.mimetype,
-    size: req.file.size
-  });
-});
+);
 
 // ==========================================
 // 17. PAYMENTS & WEBHOOKS (Rate Limited & Timing-Safe)

@@ -69,7 +69,7 @@ export default function DonateSettingsStudio() {
     const file = e.target.files?.[0];
     if (!file) return;
     const fd = new FormData();
-    fd.append('image', file);
+    fd.append('file', file);
 
     setUploading(true);
     try {
