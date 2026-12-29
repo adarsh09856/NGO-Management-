@@ -11,16 +11,13 @@ import DonationModal from '../../components/DonationModal';
 import SectionEditBadge from '../../components/SectionEditBadge';
 import api from '../../services/api';
 import { useCurrency } from '../../context/CurrencyContext';
-import DEFAULT_OFFERING_FUNDS from '../../constants/offeringFundsDefaults';
 
 export default function Home() {
   const { currency, currencySymbol, formatAmount } = useCurrency();
   const [donateModalOpen, setDonateModalOpen] = useState(false);
-  const [donateAmount, setDonateAmount] = useState(500);
+  const [donateAmount, setDonateAmount] = useState(1000);
   const [donateFrequency, setDonateFrequency] = useState('one_time');
-  const [selectedCauseTitle, setSelectedCauseTitle] = useState('Butter Lamp Fund — 21 Butter Lamps');
-  const [selectedFundId, setSelectedFundId] = useState('butter-lamp-fund');
-  const [selectedSubOptionId, setSelectedSubOptionId] = useState('lamp-21');
+  const [selectedCauseTitle, setSelectedCauseTitle] = useState('Butter Lamp Fund');
   const [videoModalOpen, setVideoModalOpen] = useState(false);
 
   // Dynamic Data States
@@ -176,17 +173,17 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right Floating Glass Widget: DEDICATE YOUR MERIT */}
+          {/* Right Floating Glass Widget: BUTTER LAMP FUND */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
             <div className="glass-panel text-gray-900 rounded-3xl p-6 sm:p-8 shadow-[0_30px_70px_rgba(0,0,0,0.5)] border border-white/90 max-w-md w-full animate-fadeIn backdrop-blur-2xl">
               <div className="flex items-center justify-between border-b border-gray-200/80 pb-3 mb-5">
                 <div>
                   <h3 className="font-serif-brand font-bold text-base text-[#0F172A] uppercase tracking-wider flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-[#D4AF37]" />
-                    <span>DEDICATE YOUR MERIT</span>
+                    <span>{liveSettings.hero_widget_title || 'BUTTER LAMP FUND'}</span>
                   </h3>
                   <p className="text-[11px] text-gray-600 font-light">
-                    Directly empowers stupa construction & resident monks.
+                    {liveSettings.hero_widget_subtitle || 'Directly illuminates sacred butter lamps, prayers & resident monks.'}
                   </p>
                 </div>
                 <span className="glow-pill-emerald px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
@@ -220,131 +217,63 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* Offering Fund & Sub-Options (Controlled via Admin -> Offering Funds) */}
-              {(() => {
-                let fundsList = DEFAULT_OFFERING_FUNDS;
-                try {
-                  if (liveSettings.offering_funds_json) {
-                    const parsed = JSON.parse(liveSettings.offering_funds_json);
-                    if (Array.isArray(parsed) && parsed.length > 0) fundsList = parsed;
-                  }
-                } catch (_) {}
+              {/* Preset Amount Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                {[500, 1000, 2500, 5000].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setDonateAmount(amt)}
+                    className={`py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                      donateAmount === amt
+                        ? 'bg-[#070A12] text-[#D4AF37] border-[#D4AF37] shadow-md scale-105'
+                        : 'bg-white text-gray-800 border-gray-200 hover:border-[#D4AF37]'
+                    }`}
+                  >
+                    {currencySymbol} {amt.toLocaleString()}
+                  </button>
+                ))}
+              </div>
 
-                const activeFund = fundsList.find((f) => f.id === selectedFundId) || fundsList[0];
-                const subOptions = Array.isArray(activeFund?.subOptions) ? activeFund.subOptions : [];
-                const activeSub = subOptions.find((o) => o.id === selectedSubOptionId) || subOptions[0];
+              {/* Custom Input */}
+              <div className="mb-4">
+                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  Custom Offering Amount ({currencySymbol} {currency})
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-2.5 text-xs font-bold text-gray-500">{currencySymbol}</span>
+                  <input
+                    type="number"
+                    min="100"
+                    value={donateAmount}
+                    onChange={(e) => setDonateAmount(Number(e.target.value))}
+                    className="glass-input w-full pl-11 pr-3 py-2 text-xs font-bold rounded-xl text-gray-900 focus:ring-2 focus:ring-[#D4AF37]/40"
+                  />
+                </div>
+              </div>
 
-                const handleSelectFund = (fund) => {
-                  setSelectedFundId(fund.id);
-                  const firstOpt = fund.subOptions?.[0];
-                  if (firstOpt) {
-                    setSelectedSubOptionId(firstOpt.id);
-                    setDonateAmount(Number(firstOpt.amount) || 500);
-                  }
-                };
+              {/* Spiritual Merit Projection */}
+              <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-5 text-[11px] text-amber-900 flex items-start space-x-2.5">
+                <Flame className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <span>
+                  {donateAmount >= 5000
+                    ? 'Sponsors consecrated butter lamps, sacred puja prayers, and Great Stupa support.'
+                    : donateAmount >= 2500
+                    ? 'Illuminates 108 sacred butter lamps and supports Shedra monastic prayers.'
+                    : donateAmount >= 1000
+                    ? 'Funds daily shrine butter lamps and vegetarian meals for young novice monks.'
+                    : 'Dedicated to butter lamp illumination and world peace prayers.'}
+                </span>
+              </div>
 
-                const handleSelectSubOption = (opt) => {
-                  setSelectedSubOptionId(opt.id);
-                  setDonateAmount(Number(opt.amount) || 500);
-                };
-
-                const finalCauseLabel = activeFund
-                  ? `${activeFund.name}${activeSub ? ` — ${activeSub.label}` : ''}`
-                  : 'Butter Lamp Fund';
-
-                return (
-                  <>
-                    {/* Fund Selector */}
-                    <div className="mb-3">
-                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                        Select Sacred Offering Fund
-                      </label>
-                      <select
-                        value={activeFund?.id || ''}
-                        onChange={(e) => {
-                          const found = fundsList.find((f) => f.id === e.target.value);
-                          if (found) handleSelectFund(found);
-                        }}
-                        className="glass-input w-full px-3 py-2 text-xs font-bold rounded-xl text-[#0F172A] bg-white border border-gray-200 focus:ring-2 focus:ring-[#D4AF37]/40"
-                      >
-                        {fundsList.map((f) => (
-                          <option key={f.id} value={f.id}>
-                            {f.name}
-                          </option>
-                        ))}
-                      </select>
-                      {activeFund?.tagline && (
-                        <p className="text-[10.5px] text-gray-500 mt-1 leading-snug">{activeFund.tagline}</p>
-                      )}
-                    </div>
-
-                    {/* Sub-Options Grid under selected Fund (e.g., 21 / 108 / 500 / 1000 Butter Lamps) */}
-                    {subOptions.length > 0 && (
-                      <div className="mb-4">
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5">
-                          Choose {activeFund?.name} Option
-                        </label>
-                        <div className="grid grid-cols-2 gap-2">
-                          {subOptions.map((opt) => {
-                            const isSelected = activeSub?.id === opt.id && donateAmount === Number(opt.amount);
-                            return (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={() => handleSelectSubOption(opt)}
-                                className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
-                                  isSelected
-                                    ? 'bg-[#070A12] text-[#D4AF37] border-[#D4AF37] shadow-md'
-                                    : 'bg-white text-gray-800 border-gray-200 hover:border-[#D4AF37]'
-                                }`}
-                              >
-                                <div className="text-[11px] font-bold leading-tight truncate">{opt.label}</div>
-                                <div className={`text-[11px] font-mono font-extrabold mt-0.5 ${isSelected ? 'text-white' : 'text-[#721C24]'}`}>
-                                  {currencySymbol} {Number(opt.amount || 0).toLocaleString()}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Custom Input */}
-                    <div className="mb-4">
-                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                        Custom Offering Amount ({currencySymbol} {currency})
-                      </label>
-                      <div className="relative">
-                        <span className="absolute left-3 top-2.5 text-xs font-bold text-gray-500">{currencySymbol}</span>
-                        <input
-                          type="number"
-                          min="100"
-                          value={donateAmount}
-                          onChange={(e) => setDonateAmount(Number(e.target.value))}
-                          className="glass-input w-full pl-11 pr-3 py-2 text-xs font-bold rounded-xl text-gray-900 focus:ring-2 focus:ring-[#D4AF37]/40"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Spiritual Merit Projection */}
-                    <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-5 text-[11px] text-amber-900 flex items-start space-x-2.5">
-                      <Flame className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                      <span>
-                        {activeSub?.description || activeFund?.tagline || 'Dedicated to world peace prayers and the Great Stupa Project.'}
-                      </span>
-                    </div>
-
-                    {/* Action Button */}
-                    <button
-                      onClick={() => handleOpenDonate(finalCauseLabel, donateAmount)}
-                      className="w-full monastic-maroon-btn py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center space-x-2 shadow-xl border border-[#D4AF37]/50 cursor-pointer"
-                    >
-                      <Heart className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
-                      <span className="font-serif-brand">PROCEED TO SACRED OFFERING</span>
-                    </button>
-                  </>
-                );
-              })()}
+              {/* Action Button (Opens popup with full Offering Fund & Sub-Options) */}
+              <button
+                onClick={() => handleOpenDonate('Butter Lamp Fund', donateAmount)}
+                className="w-full monastic-maroon-btn py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center space-x-2 shadow-xl border border-[#D4AF37]/50 cursor-pointer"
+              >
+                <Heart className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
+                <span className="font-serif-brand">PROCEED TO SACRED OFFERING</span>
+              </button>
             </div>
           </div>
         </div>
