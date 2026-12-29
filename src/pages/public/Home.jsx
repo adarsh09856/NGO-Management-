@@ -84,7 +84,11 @@ export default function Home() {
       }
     };
     window.addEventListener('ngo:settings-updated', handleSettingsUpdate);
-    return () => window.removeEventListener('ngo:settings-updated', handleSettingsUpdate);
+    window.addEventListener('ngo:content-updated', loadHomeData);
+    return () => {
+      window.removeEventListener('ngo:settings-updated', handleSettingsUpdate);
+      window.removeEventListener('ngo:content-updated', loadHomeData);
+    };
   }, []);
 
   const handleOpenDonate = (causeTitle = 'Butter Lamp Fund', defaultAmt = 1000, mode = 'all', campId = 1) => {
@@ -506,7 +510,7 @@ export default function Home() {
               onClick={() => setVideoModalOpen(true)}
             >
               <img
-                src={liveSettings.doc_poster_image || 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=1200&q=80'}
+                src={liveSettings.home_doc_image || liveSettings.doc_poster_image || 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=1200&q=80'}
                 alt="Sacred Monastery Documentary"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-85"
               />

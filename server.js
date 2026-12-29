@@ -77,8 +77,9 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Serve uploaded media / certificates / receipts statically
+// Serve uploaded media / certificates / receipts statically (both /uploads and /api/uploads for reverse-proxy resilience)
 app.use('/uploads', express.static(uploadDir));
+app.use('/api/uploads', express.static(uploadDir));
 
 // Mount REST API Router
 app.use('/api', apiRouter);

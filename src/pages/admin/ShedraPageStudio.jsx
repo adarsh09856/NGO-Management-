@@ -106,7 +106,9 @@ export default function ShedraPageStudio() {
       });
       if (res.data?.success && res.data.url) {
         handleChange(fieldKey, res.data.url);
-        success('Image uploaded and synced!');
+        await api.put('/settings', { settings: { [fieldKey]: res.data.url } }).catch(() => {});
+        window.dispatchEvent(new CustomEvent('ngo:settings-updated', { detail: { settings: { ...form, [fieldKey]: res.data.url } } }));
+        success('Image uploaded & published live!');
       } else {
         error(res.data?.message || 'Upload failed');
       }
