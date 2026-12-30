@@ -20,6 +20,7 @@ export default function Home() {
   const [selectedCauseTitle, setSelectedCauseTitle] = useState('Butter Lamp Fund');
   const [donateModalMode, setDonateModalMode] = useState('all');
   const [selectedCampaignId, setSelectedCampaignId] = useState(1);
+  const [selectedProjectSubOptions, setSelectedProjectSubOptions] = useState([]);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
 
   // Dynamic Data States
@@ -61,7 +62,7 @@ export default function Home() {
           setCampaigns(campaignsRes.data.data);
         }
         if (blogRes.data?.success && blogRes.data.data?.length > 0) {
-          setRecentBlogs(blogRes.data.data.slice(0, 3));
+          setRecentBlogs(blogRes.data.data.slice(0, 4));
         }
         if (videoRes.data?.success && videoRes.data.data?.length > 0) {
           setRecentVideos(videoRes.data.data.slice(0, 4));
@@ -91,11 +92,12 @@ export default function Home() {
     };
   }, []);
 
-  const handleOpenDonate = (causeTitle = 'Butter Lamp Fund', defaultAmt = 1000, mode = 'all', campId = 1) => {
+  const handleOpenDonate = (causeTitle = 'Butter Lamp Fund', defaultAmt = 1000, mode = 'all', campId = 1, subOpts = []) => {
     setSelectedCauseTitle(causeTitle);
     setDonateAmount(defaultAmt);
     setDonateModalMode(mode);
     setSelectedCampaignId(campId);
+    setSelectedProjectSubOptions(Array.isArray(subOpts) ? subOpts : []);
     setDonateModalOpen(true);
   };
 
@@ -113,16 +115,14 @@ export default function Home() {
           position="top-4 right-4 sm:top-6 sm:right-6"
         />
 
-        {/* Background with Live Image Support (Full natural color, auto-fit without zooming or B&W filter) */}
-        <div
-          className="absolute inset-0 opacity-80 bg-center bg-no-repeat pointer-events-none transition-all duration-1000"
-          style={{
-            backgroundImage: `url('${liveSettings.home_hero_image || 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1920&q=85'}')`,
-            backgroundSize: '100% 100%'
-          }}
+        {/* Background with Live Image Support (Full natural color, zero zoom/cut via object-contain) */}
+        <img
+          src={liveSettings.home_hero_image || 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1920&q=85'}
+          alt="Drodul Phendey Ling Hero Banner"
+          className="absolute inset-0 w-full h-full object-contain object-center opacity-90 pointer-events-none"
         />
-        {/* Soft Readability Gradient (preserves full color of hero image) */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070A12]/80 via-[#070A12]/45 to-[#070A12]/20 pointer-events-none" />
+        {/* Light left scrim for text contrast while preserving full image clarity */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#070A12]/70 via-[#070A12]/30 to-transparent pointer-events-none" />
         <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#D4AF37]/10 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-[#721C24]/30 blur-3xl pointer-events-none" />
 
@@ -403,8 +403,8 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Campaign Cards Grid (3 per row on desktop) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Campaign Cards Grid (4 per row on desktop) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {campaigns.filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || '')).length > 0 ? (
             campaigns
               .filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || ''))
@@ -441,7 +441,15 @@ export default function Home() {
                   </div>
                   <div className="p-5 pt-0">
                     <button
-                      onClick={() => handleOpenDonate(c.title, 1000, 'project_only', c.id)}
+                      onClick={() => {
+                        let parsedSub = [];
+                        if (c.sub_options) {
+                          try {
+                            parsedSub = typeof c.sub_options === 'string' ? JSON.parse(c.sub_options) : c.sub_options;
+                          } catch (_) {}
+                        }
+                        handleOpenDonate(c.title, 1000, 'project_only', c.id, parsedSub);
+                      }}
                       className="w-full monastic-maroon-btn py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                     >
                       <Heart className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]" />
@@ -866,7 +874,7 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {recentBlogs.length > 0 ? (
             recentBlogs.map((blog) => (
               <article
@@ -1016,6 +1024,7 @@ export default function Home() {
           causeTitle={selectedCauseTitle}
           defaultCampaignId={selectedCampaignId}
           mode={donateModalMode}
+          projectSubOptions={selectedProjectSubOptions}
           onClose={() => setDonateModalOpen(false)}
         />
       )}

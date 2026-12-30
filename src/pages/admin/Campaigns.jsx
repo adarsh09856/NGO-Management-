@@ -25,6 +25,7 @@ export default function Campaigns() {
   const [bannerImage, setBannerImage] = useState('');
   const [category, setCategory] = useState('World Peace Monument');
   const [campaignCurrency, setCampaignCurrency] = useState(defaultCurrency || 'BTN');
+  const [subOptions, setSubOptions] = useState([]);
 
   // Edit Campaign Modal
   const [editingCampaign, setEditingCampaign] = useState(null);
@@ -36,6 +37,7 @@ export default function Campaigns() {
   const [editCurrency, setEditCurrency] = useState('BTN');
   const [editIsActive, setEditIsActive] = useState(1);
   const [editIsFeatured, setEditIsFeatured] = useState(0);
+  const [editSubOptions, setEditSubOptions] = useState([]);
 
   // Delete Campaign State
   const [deletingCampaign, setDeletingCampaign] = useState(null);
@@ -93,7 +95,8 @@ export default function Campaigns() {
         description,
         banner_image: bannerImage,
         category,
-        currency: campaignCurrency
+        currency: campaignCurrency,
+        subOptions
       });
       if (res.data.success) {
         success('New fundraising campaign created!');
@@ -101,7 +104,9 @@ export default function Campaigns() {
         setTitle('');
         setDescription('');
         setBannerImage('');
+        setSubOptions([]);
         fetchCampaigns();
+        window.dispatchEvent(new CustomEvent('ngo:content-updated'));
       }
     } catch (err) {
       error(err.response?.data?.message || 'Failed to create campaign');
@@ -118,6 +123,13 @@ export default function Campaigns() {
     setEditCurrency(campaign.currency || defaultCurrency || 'BTN');
     setEditIsActive(campaign.is_active ? 1 : 0);
     setEditIsFeatured(campaign.is_featured ? 1 : 0);
+    let parsedSub = [];
+    if (campaign.sub_options) {
+      try {
+        parsedSub = typeof campaign.sub_options === 'string' ? JSON.parse(campaign.sub_options) : campaign.sub_options;
+      } catch (_) {}
+    }
+    setEditSubOptions(Array.isArray(parsedSub) ? parsedSub : []);
   };
 
   const handleUpdateCampaign = async (e) => {
@@ -132,12 +144,14 @@ export default function Campaigns() {
         category: editCategory,
         currency: editCurrency,
         isActive: editIsActive,
-        isFeatured: editIsFeatured
+        isFeatured: editIsFeatured,
+        subOptions: editSubOptions
       });
       if (res.data.success) {
         success('Campaign updated successfully!');
         setEditingCampaign(null);
         fetchCampaigns();
+        window.dispatchEvent(new CustomEvent('ngo:content-updated'));
       }
     } catch (err) {
       error(err.response?.data?.message || 'Failed to update campaign');
@@ -527,6 +541,62 @@ export default function Campaigns() {
                   onChange={(e) => setEditDescription(e.target.value)}
                   className="w-full p-2 rounded border border-gray-300 bg-white text-gray-900"
                 ></textarea>
+              </div>
+
+              {/* Project Sub-Options Builder */}
+              <div className="p-3 rounded-lg bg-amber-50/60 border border-amber-200 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-gray-800 text-[11px] uppercase tracking-wider">
+                    Sponsor Sub-Options ({editSubOptions.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setEditSubOptions([...editSubOptions, { id: `opt-${Date.now()}`, label: 'Sponsor Option', amount: 1000 }])}
+                    className="px-2 py-1 rounded bg-[#721C24] text-white text-[10px] font-bold hover:bg-[#8B2E24] cursor-pointer"
+                  >
+                    + Add Option
+                  </button>
+                </div>
+                {editSubOptions.length === 0 ? (
+                  <p className="text-[10.5px] text-gray-500">No sub-options added yet. Click "+ Add Option" to add tiers shown when users click Sponsor Cause.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {editSubOptions.map((opt, idx) => (
+                      <div key={opt.id || idx} className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={opt.label || ''}
+                          placeholder="Option label"
+                          onChange={(e) => {
+                            const copy = [...editSubOptions];
+                            copy[idx] = { ...copy[idx], label: e.target.value };
+                            setEditSubOptions(copy);
+                          }}
+                          className="flex-1 p-1.5 rounded border border-gray-300 bg-white text-gray-900 text-[11px]"
+                        />
+                        <input
+                          type="number"
+                          value={opt.amount || 0}
+                          placeholder="Nu."
+                          onChange={(e) => {
+                            const copy = [...editSubOptions];
+                            copy[idx] = { ...copy[idx], amount: Number(e.target.value) };
+                            setEditSubOptions(copy);
+                          }}
+                          className="w-24 p-1.5 rounded border border-gray-300 bg-white text-gray-900 font-mono font-bold text-[11px]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setEditSubOptions(editSubOptions.filter((_, j) => j !== idx))}
+                          className="p-1.5 text-red-500 hover:bg-red-50 rounded cursor-pointer"
+                          title="Remove option"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1">

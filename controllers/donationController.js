@@ -378,10 +378,10 @@ async function ensureCampaignCategoryColumn() {
   if (campaignCategoryEnsured) return;
   try {
     await pool.query(`ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS category VARCHAR(120) DEFAULT 'Monastic Fund' AFTER currency`);
+    await pool.query(`ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS sub_options LONGTEXT NULL AFTER category`);
   } catch (_) {
-    try {
-      await pool.query(`ALTER TABLE campaigns ADD COLUMN category VARCHAR(120) DEFAULT 'Monastic Fund' AFTER currency`);
-    } catch (_) {}
+    try { await pool.query(`ALTER TABLE campaigns ADD COLUMN category VARCHAR(120) DEFAULT 'Monastic Fund' AFTER currency`); } catch (_) {}
+    try { await pool.query(`ALTER TABLE campaigns ADD COLUMN sub_options LONGTEXT NULL AFTER category`); } catch (_) {}
   }
   campaignCategoryEnsured = true;
 }
@@ -403,7 +403,9 @@ async function createCampaign(req, res) {
       endDate,
       end_date,
       isFeatured = 0,
-      is_featured = 0
+      is_featured = 0,
+      subOptions,
+      sub_options
     } = req.body;
 
     const finalTarget = targetAmount !== undefined ? targetAmount : (target_amount || 1000000);
@@ -411,12 +413,14 @@ async function createCampaign(req, res) {
     const finalStart = startDate || start_date || null;
     const finalEnd = endDate || end_date || null;
     const finalFeatured = (isFeatured || is_featured) ? 1 : 0;
+    const rawSub = subOptions !== undefined ? subOptions : sub_options;
+    const finalSubOptions = rawSub ? (typeof rawSub === 'string' ? rawSub : JSON.stringify(rawSub)) : null;
     const slug = (title || 'campaign').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Date.now();
 
     const [result] = await pool.query(
-      `INSERT INTO campaigns (title, slug, description, target_amount, currency, category, banner_image, start_date, end_date, is_featured)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [title, slug, description || '', finalTarget, currency, category, finalBanner, finalStart, finalEnd, finalFeatured]
+      `INSERT INTO campaigns (title, slug, description, target_amount, currency, category, sub_options, banner_image, start_date, end_date, is_featured)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [title, slug, description || '', finalTarget, currency, category, finalSubOptions, finalBanner, finalStart, finalEnd, finalFeatured]
     );
 
     return res.status(201).json({ success: true, message: 'Campaign created successfully', id: result.insertId });
@@ -446,7 +450,9 @@ async function updateCampaign(req, res) {
       isActive,
       is_active,
       isFeatured,
-      is_featured
+      is_featured,
+      subOptions,
+      sub_options
     } = req.body;
 
     const finalTarget = targetAmount !== undefined ? targetAmount : (target_amount !== undefined ? target_amount : null);
@@ -455,6 +461,8 @@ async function updateCampaign(req, res) {
     const finalEnd = endDate !== undefined ? endDate : (end_date !== undefined ? end_date : null);
     const finalActive = isActive !== undefined ? (isActive ? 1 : 0) : (is_active !== undefined ? (is_active ? 1 : 0) : null);
     const finalFeatured = isFeatured !== undefined ? (isFeatured ? 1 : 0) : (is_featured !== undefined ? (is_featured ? 1 : 0) : null);
+    const rawSub = subOptions !== undefined ? subOptions : sub_options;
+    const finalSubOptions = rawSub !== undefined ? (typeof rawSub === 'string' ? rawSub : JSON.stringify(rawSub)) : null;
 
     await pool.query(
       `UPDATE campaigns 
@@ -463,6 +471,7 @@ async function updateCampaign(req, res) {
            target_amount = COALESCE(?, target_amount),
            currency = COALESCE(?, currency),
            category = COALESCE(?, category),
+           sub_options = COALESCE(?, sub_options),
            banner_image = COALESCE(?, banner_image),
            start_date = COALESCE(?, start_date),
            end_date = COALESCE(?, end_date),
@@ -475,6 +484,7 @@ async function updateCampaign(req, res) {
         finalTarget,
         currency ?? null,
         category ?? null,
+        finalSubOptions,
         finalBanner,
         finalStart,
         finalEnd,
