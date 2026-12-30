@@ -403,8 +403,8 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Campaign Cards Grid (4 per row on desktop) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Campaign Cards Grid (3 per row on desktop) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {campaigns.filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || '')).length > 0 ? (
             campaigns
               .filter(c => !/butter\s*lamp\s*&\s*world\s*peace\s*puja\s*sponsorship/i.test(c.title || ''))
