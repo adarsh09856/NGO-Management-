@@ -902,7 +902,7 @@ export default function Home() {
                       </span>
                     </div>
 
-                    <h3 className="font-serif-brand font-bold text-sm text-[#0F172A] leading-snug group-hover:text-[#721C24] transition-colors line-clamp-2">
+                    <h3 className="font-editorial font-bold text-base text-[#0F172A] leading-snug group-hover:text-[#721C24] transition-colors line-clamp-2">
                       <Link to={`/blog/${blog.slug}`}>
                         {blog.title}
                       </Link>
@@ -944,7 +944,7 @@ export default function Home() {
                         {b.date}
                       </span>
                     </div>
-                    <h3 className="font-serif-brand font-bold text-sm text-[#0F172A] leading-snug group-hover:text-[#721C24] transition-colors line-clamp-2">
+                    <h3 className="font-editorial font-bold text-base text-[#0F172A] leading-snug group-hover:text-[#721C24] transition-colors line-clamp-2">
                       <Link to={`/blog/${b.slug}`}>{b.title}</Link>
                     </h3>
                     <p className="text-xs text-gray-600 line-clamp-3 leading-relaxed font-light">{b.summary}</p>

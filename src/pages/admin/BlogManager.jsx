@@ -22,6 +22,7 @@ export default function BlogManager() {
   const [authorName, setAuthorName] = useState('Khenpo Tashi Dorji');
   const [status, setStatus] = useState('published');
   const [tags, setTags] = useState('Peace Stupa, Buddhism, Bhutan');
+  const [publishedAt, setPublishedAt] = useState(() => new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -53,6 +54,7 @@ export default function BlogManager() {
     setAuthorName('Khenpo Tashi Dorji');
     setStatus('published');
     setTags('Peace Stupa, Buddhism, Bhutan');
+    setPublishedAt(new Date().toISOString().slice(0, 10));
     setModalOpen(true);
   };
 
@@ -70,6 +72,11 @@ export default function BlogManager() {
         setAuthorName(fullPost.author_name || 'Khenpo Tashi Dorji');
         setStatus(fullPost.status || 'published');
         setTags(fullPost.tags || '');
+        setPublishedAt(
+          fullPost.published_at
+            ? new Date(fullPost.published_at).toISOString().slice(0, 10)
+            : new Date().toISOString().slice(0, 10)
+        );
         setModalOpen(true);
       }
     } catch (err) {
@@ -117,7 +124,8 @@ export default function BlogManager() {
         cover_image: coverImage,
         author_name: authorName,
         status,
-        tags
+        tags,
+        published_at: publishedAt
       };
 
       if (editingPost) {
@@ -381,18 +389,29 @@ export default function BlogManager() {
                 />
               </div>
 
-              {/* Status */}
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Publish Status</label>
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-[#E11D48] focus:outline-none"
-                >
-                  <option value="published">Published (Visible to Public)</option>
-                  <option value="draft">Draft (Hidden)</option>
-                  <option value="archived">Archived</option>
-                </select>
+              {/* Status & Publish Date */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Publish Status</label>
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-[#E11D48] focus:outline-none"
+                  >
+                    <option value="published">Published (Visible to Public)</option>
+                    <option value="draft">Draft (Hidden)</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Publish Date</label>
+                  <input
+                    type="date"
+                    value={publishedAt}
+                    onChange={(e) => setPublishedAt(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-[#E11D48] focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div className="pt-4 border-t border-gray-200 flex justify-end space-x-2">

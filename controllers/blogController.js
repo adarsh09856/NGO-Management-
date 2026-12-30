@@ -103,7 +103,8 @@ async function createBlogPost(req, res, next) {
       cover_image,
       author_name,
       status = 'published',
-      tags = 'Buddhism, Bhutan, Peace Stupa'
+      tags = 'Buddhism, Bhutan, Peace Stupa',
+      published_at
     } = req.body;
 
     if (!title || !content) {
@@ -118,11 +119,14 @@ async function createBlogPost(req, res, next) {
 
     const authorId = req.user?.id || 1;
     const author = author_name || req.user?.fullName || 'Khenpo Tashi Dorji';
+    const normalizedPubDate = published_at && /^\d{4}-\d{2}-\d{2}/.test(String(published_at))
+      ? `${String(published_at).slice(0, 10)} 12:00:00`
+      : null;
 
     const [result] = await pool.query(
       `INSERT INTO blog_posts (title, slug, summary, content, cover_image, author_id, author_name, status, tags, published_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-      [title, generatedSlug, summary || '', content, cover_image || '', authorId, author, status, tags]
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, NOW()))`,
+      [title, generatedSlug, summary || '', content, cover_image || '', authorId, author, status, tags, normalizedPubDate]
     );
 
     res.status(201).json({
@@ -147,13 +151,18 @@ async function updateBlogPost(req, res, next) {
       cover_image,
       author_name,
       status,
-      tags
+      tags,
+      published_at
     } = req.body;
 
     const [existing] = await pool.query('SELECT * FROM blog_posts WHERE id = ?', [id]);
     if (!existing || existing.length === 0) {
       return res.status(404).json({ success: false, message: 'Blog post not found' });
     }
+
+    const normalizedPubDate = published_at && /^\d{4}-\d{2}-\d{2}/.test(String(published_at))
+      ? `${String(published_at).slice(0, 10)} 12:00:00`
+      : null;
 
     await pool.query(
       `UPDATE blog_posts SET 
@@ -164,9 +173,10 @@ async function updateBlogPost(req, res, next) {
         author_name = COALESCE(?, author_name),
         status = COALESCE(?, status),
         tags = COALESCE(?, tags),
+        published_at = COALESCE(?, published_at),
         updated_at = NOW()
        WHERE id = ?`,
-      [title, summary, content, cover_image, author_name, status, tags, id]
+      [title, summary, content, cover_image, author_name, status, tags, normalizedPubDate, id]
     );
 
     res.json({
