@@ -149,14 +149,35 @@ export default function DonationModal({
   const activeFund = offeringFunds.find((f) => f.id === selectedFundId) || offeringFunds[0];
   const activeSubOptions = Array.isArray(activeFund?.subOptions) ? activeFund.subOptions : [];
 
-  // Presets by currency
-  const customPresets = gatewaySettings?.donation_preset_amounts 
-    ? gatewaySettings.donation_preset_amounts.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0)
-    : null;
+  const matchedProjectFund = (() => {
+    if (mode !== 'project_only') return activeFund;
+    const t = String(causeTitle || '').toLowerCase();
+    let matchId = null;
+    if (t.includes('stupa')) matchId = 'great-stupa-project';
+    else if (t.includes('shedra') || t.includes('education')) matchId = 'buddhist-education';
+    else if (t.includes('sangha') || t.includes('food') || t.includes('medical') || t.includes('welfare') || t.includes('meal')) matchId = 'sangha-welfare';
+    else if (t.includes('statue')) matchId = 'sacred-statue';
+    else if (t.includes('lamp') || t.includes('butter')) matchId = 'butter-lamp-fund';
+    return offeringFunds.find((f) => f.id === matchId || f.name.toLowerCase() === t) || null;
+  })();
+
+  const parsePresetList = (raw) => {
+    if (Array.isArray(raw)) return raw.map((n) => parseFloat(n)).filter((n) => !isNaN(n) && n > 0);
+    if (typeof raw === 'string' && raw.trim()) {
+      return raw.split(',').map((s) => parseFloat(s.trim())).filter((n) => !isNaN(n) && n > 0);
+    }
+    return null;
+  };
+
+  // Presets by fund -> global setting -> currency default
+  const fundPresets = parsePresetList(matchedProjectFund?.presetAmounts);
+  const customPresets = parsePresetList(gatewaySettings?.donation_preset_amounts);
   const isSouthAsian = currency === 'INR' || currency === 'BTN';
-  const presets = (customPresets && customPresets.length > 0) 
-    ? customPresets 
-    : (isSouthAsian ? [500, 1000, 2500, 5000] : [25, 50, 100, 250]);
+  const presets = (fundPresets && fundPresets.length > 0)
+    ? fundPresets
+    : (customPresets && customPresets.length > 0)
+      ? customPresets
+      : (isSouthAsian ? [500, 1000, 2500, 5000] : [25, 50, 100, 250]);
   const finalAmount = customAmount ? parseFloat(customAmount) : selectedPreset;
 
   // Sync props when opening or switching causes
@@ -595,7 +616,7 @@ export default function DonationModal({
                       <label className="block text-[10px] font-bold text-[#721C24] uppercase tracking-wider">
                         Choose Sponsorship Option
                       </label>
-                      <div className="grid grid-cols-2 gap-1.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {resolvedProjectSubOptions.map((opt, idx) => {
                           const isOptSelected = selectedSubOptionId === (opt.id || idx);
                           return (
@@ -608,14 +629,14 @@ export default function DonationModal({
                                 setSelectedPreset(Number(opt.amount) || 500);
                                 setCustomAmount('');
                               }}
-                              className={`p-2 rounded-lg text-left border transition-all cursor-pointer ${
+                              className={`p-2.5 rounded-lg text-left border transition-all cursor-pointer flex flex-col justify-between ${
                                 isOptSelected
                                   ? 'bg-gradient-to-r from-[#4A0E17] to-[#721C24] text-white border-[#D4AF37] shadow-sm'
                                   : 'bg-white text-gray-800 border-gray-200 hover:border-[#D4AF37]'
                               }`}
                             >
-                              <div className="text-[11px] font-bold leading-tight truncate">{opt.label}</div>
-                              <div className={`text-[10.5px] font-mono font-bold mt-0.5 ${isOptSelected ? 'text-[#D4AF37]' : 'text-[#721C24]'}`}>
+                              <div className="text-[11.5px] font-sans font-bold leading-snug break-words">{opt.label}</div>
+                              <div className={`text-[10.5px] font-mono font-bold mt-1 ${isOptSelected ? 'text-[#D4AF37]' : 'text-[#721C24]'}`}>
                                 {currencySymbol} {Number(opt.amount || 0).toLocaleString()}
                               </div>
                             </button>
@@ -672,7 +693,7 @@ export default function DonationModal({
                     <label className="block text-[10px] font-bold text-[#721C24] uppercase tracking-wider">
                       Choose {activeFund?.name} Option
                     </label>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                       {activeSubOptions.map((opt) => {
                         const isOptSelected = selectedSubOptionId === opt.id;
                         return (
@@ -685,14 +706,14 @@ export default function DonationModal({
                               setSelectedPreset(Number(opt.amount) || 500);
                               setCustomAmount('');
                             }}
-                            className={`p-2 rounded-lg text-left border transition-all cursor-pointer ${
+                            className={`p-2.5 rounded-lg text-left border transition-all cursor-pointer flex flex-col justify-between ${
                               isOptSelected
                                 ? 'bg-gradient-to-r from-[#4A0E17] to-[#721C24] text-white border-[#D4AF37] shadow-sm'
                                 : 'bg-white text-gray-800 border-gray-200 hover:border-[#D4AF37]'
                             }`}
                           >
-                            <div className="text-[11px] font-bold leading-tight truncate">{opt.label}</div>
-                            <div className={`text-[10.5px] font-mono font-bold mt-0.5 ${isOptSelected ? 'text-[#D4AF37]' : 'text-[#721C24]'}`}>
+                            <div className="text-[11.5px] font-sans font-bold leading-snug break-words">{opt.label}</div>
+                            <div className={`text-[10.5px] font-mono font-bold mt-1 ${isOptSelected ? 'text-[#D4AF37]' : 'text-[#721C24]'}`}>
                               {currencySymbol} {Number(opt.amount || 0).toLocaleString()}
                             </div>
                           </button>

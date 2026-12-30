@@ -9,6 +9,7 @@ import DEFAULT_OFFERING_FUNDS from '../../constants/offeringFundsDefaults';
 export default function OfferingFundsManager() {
   const { success, error } = useToast();
   const [funds, setFunds] = useState(DEFAULT_OFFERING_FUNDS);
+  const [globalPresets, setGlobalPresets] = useState('500, 1100, 2100, 5100, 11000');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -16,13 +17,18 @@ export default function OfferingFundsManager() {
     setLoading(true);
     api.get('/settings')
       .then((res) => {
-        if (res.data?.success && res.data.data?.offering_funds_json) {
-          try {
-            const parsed = JSON.parse(res.data.data.offering_funds_json);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              setFunds(parsed);
-            }
-          } catch (_) {}
+        if (res.data?.success && res.data.data) {
+          if (res.data.data.donation_preset_amounts) {
+            setGlobalPresets(res.data.data.donation_preset_amounts);
+          }
+          if (res.data.data.offering_funds_json) {
+            try {
+              const parsed = JSON.parse(res.data.data.offering_funds_json);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                setFunds(parsed);
+              }
+            } catch (_) {}
+          }
         }
       })
       .catch(() => {})
@@ -32,7 +38,10 @@ export default function OfferingFundsManager() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const payload = { offering_funds_json: JSON.stringify(funds) };
+      const payload = {
+        offering_funds_json: JSON.stringify(funds),
+        donation_preset_amounts: globalPresets
+      };
       const res = await api.put('/settings', { settings: payload });
       if (res.data?.success) {
         success('Offering Funds & Sub-Options saved and live on homepage!');
@@ -175,6 +184,23 @@ export default function OfferingFundsManager() {
         </div>
       </div>
 
+      {/* Global Quick Amount Presets */}
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200/80 shadow-sm space-y-2">
+        <label className="block text-xs font-bold uppercase tracking-wider text-[#721C24]">
+          Default Quick Offering Amounts (Nu. BTN, comma-separated)
+        </label>
+        <input
+          type="text"
+          value={globalPresets}
+          onChange={(e) => setGlobalPresets(e.target.value)}
+          placeholder="500, 1100, 2100, 5100, 11000"
+          className="w-full text-xs font-mono p-2.5 rounded-xl border border-gray-300 bg-white focus:ring-1 focus:ring-[#D4AF37] focus:outline-none"
+        />
+        <p className="text-[11px] text-gray-500">
+          Used in the donation popup whenever a specific fund below does not define its own custom quick amounts.
+        </p>
+      </div>
+
       {/* Add Fund Bar */}
       <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
         <div className="flex items-center gap-2 text-xs text-gray-600">
@@ -196,7 +222,7 @@ export default function OfferingFundsManager() {
         {funds.map((fund, fIdx) => (
           <div key={fund.id || fIdx} className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div className="p-4 sm:p-5 bg-slate-50 border-b border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 flex-1">
                 <div>
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
                     Fund Title #{fIdx + 1}
@@ -219,6 +245,18 @@ export default function OfferingFundsManager() {
                     onChange={(e) => updateFund(fIdx, 'tagline', e.target.value)}
                     placeholder="Short description shown under the fund"
                     className="w-full text-xs p-2.5 rounded-xl border border-gray-300 bg-white focus:ring-1 focus:ring-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
+                    Quick Amount Presets (Nu., comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={fund.presetAmounts || ''}
+                    onChange={(e) => updateFund(fIdx, 'presetAmounts', e.target.value)}
+                    placeholder="500, 1100, 2100, 5100, 11000"
+                    className="w-full text-xs font-mono p-2.5 rounded-xl border border-gray-300 bg-white focus:ring-1 focus:ring-[#D4AF37] focus:outline-none"
                   />
                 </div>
               </div>
