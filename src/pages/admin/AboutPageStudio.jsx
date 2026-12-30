@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Save, RefreshCw, Sparkles, Image, CheckCircle2, ArrowRight,
-  ExternalLink, Award, Shield, BookOpen, Landmark, ChevronRight, UploadCloud
+  ExternalLink, Award, Shield, BookOpen, Landmark, ChevronRight, UploadCloud, Plus, Trash2, Compass
 } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -41,6 +41,17 @@ export default function AboutPageStudio() {
     about_leader_image: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80',
     about_leader_cta_text: 'Contact Abbot Office',
     about_leader_cta_link: '/contact',
+    about_leadership_team_json: JSON.stringify([
+      { role: 'Chairman', name: 'Khenpo Yonten Phuntsho Rinpoche', photo: '' },
+      { role: 'Secretary', name: 'Lopon. Dorje Nima', photo: '' },
+      { role: 'Treasurer', name: 'Lopon. Karma', photo: '' },
+      { role: 'Project Engineer', name: 'Mr. Jamyang', photo: '' }
+    ]),
+
+    // Prophecy
+    about_prophecy_title: 'The Prophecy of H.E. Polo Khen Rinpoche',
+    about_prophecy_body: 'H.E. Polo Khen Rinpoche Thupten Kunga Gyaltsen (c. 1896–1970) foresaw the Dudul Stupa in Gelephu, southern Bhutan—associated with purifying obstacles and bringing peace, happiness and harmony to Bhutan and the world. Passed down through the late Khenpo Karpo (1934–2017) to Ven. Lama Tshewang Dorje Rinpoche, this prophecy forms the spiritual inspiration behind the Great Stupa Project in Gelephu Mindfulness City, Bhutan.',
+    about_prophecy_image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=80',
 
     // 4. Statutory
     about_statutory_badge: 'Official Accreditation',
@@ -118,11 +129,52 @@ export default function AboutPageStudio() {
     }
   };
 
+  const getTeamList = () => {
+    try {
+      const parsed = JSON.parse(form.about_leadership_team_json || '[]');
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    } catch (_) {}
+    return [
+      { role: 'Chairman', name: 'Khenpo Yonten Phuntsho Rinpoche', photo: '' },
+      { role: 'Secretary', name: 'Lopon. Dorje Nima', photo: '' },
+      { role: 'Treasurer', name: 'Lopon. Karma', photo: '' },
+      { role: 'Project Engineer', name: 'Mr. Jamyang', photo: '' }
+    ];
+  };
+
+  const updateTeamList = (nextList) => {
+    handleChange('about_leadership_team_json', JSON.stringify(nextList));
+  };
+
+  const handleTeamPhotoUpload = async (e, idx) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    setUploading(true);
+    try {
+      const res = await api.post('/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      if (res.data?.success && res.data.url) {
+        const list = [...getTeamList()];
+        list[idx] = { ...list[idx], photo: res.data.url };
+        updateTeamList(list);
+        success('Member photo uploaded! Click Save Changes to publish.');
+      } else {
+        error(res.data?.message || 'Upload failed');
+      }
+    } catch (err) {
+      error('Failed to upload photo: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const tabs = [
     { id: 'header', label: '1. Header Banner', icon: Sparkles },
     { id: 'pillars', label: '2. Three Pillars', icon: Award },
-    { id: 'leadership', label: '3. Abbot & Leadership', icon: Landmark },
-    { id: 'statutory', label: '4. Statutory Trust & 80G', icon: Shield },
+    { id: 'leadership', label: '3. Leadership & Committee', icon: Landmark },
+    { id: 'prophecy', label: '4. Prophecy & Lineage', icon: Compass },
+    { id: 'statutory', label: '5. Statutory Trust & 80G', icon: Shield },
   ];
 
   if (loading) {
@@ -459,6 +511,150 @@ export default function AboutPageStudio() {
                     className="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono"
                   />
                 </div>
+              </div>
+
+              {/* Executive Committee Photo Cards */}
+              <div className="pt-5 border-t border-slate-200 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="font-bold text-sm text-[#0F172A]">Executive Committee / Board Photo Cards</h4>
+                    <p className="text-xs text-slate-500">Add or update Chairman, Secretary, Treasurer, Project Engineer cards with photos.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => updateTeamList([...getTeamList(), { role: 'Committee Member', name: 'New Member Name', photo: '' }])}
+                    className="px-3 py-1.5 rounded-xl bg-[#721C24] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Member</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {getTeamList().map((member, idx) => (
+                    <div key={idx} className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">Member #{idx + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateTeamList(getTeamList().filter((_, j) => j !== idx))}
+                          className="text-red-500 hover:text-red-700 p-1 cursor-pointer"
+                          title="Remove Member"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Role / Designation</label>
+                          <input
+                            type="text"
+                            value={member.role || ''}
+                            onChange={(e) => {
+                              const list = [...getTeamList()];
+                              list[idx] = { ...list[idx], role: e.target.value };
+                              updateTeamList(list);
+                            }}
+                            className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Full Name</label>
+                          <input
+                            type="text"
+                            value={member.name || ''}
+                            onChange={(e) => {
+                              const list = [...getTeamList()];
+                              list[idx] = { ...list[idx], name: e.target.value };
+                              updateTeamList(list);
+                            }}
+                            className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {member.photo && (
+                          <img src={member.photo} alt={member.name} className="w-12 h-12 rounded-lg object-cover border border-slate-300 flex-shrink-0" />
+                        )}
+                        <input
+                          type="text"
+                          placeholder="Photo URL or upload..."
+                          value={member.photo || ''}
+                          onChange={(e) => {
+                            const list = [...getTeamList()];
+                            list[idx] = { ...list[idx], photo: e.target.value };
+                            updateTeamList(list);
+                          }}
+                          className="flex-1 p-2 rounded-lg border border-slate-300 bg-white text-[11px] font-mono"
+                        />
+                        <label className="cursor-pointer px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg text-xs font-bold inline-flex items-center gap-1 flex-shrink-0">
+                          <UploadCloud className="w-3.5 h-3.5 text-[#D4AF37]" />
+                          <span>{uploading ? '...' : 'Upload'}</span>
+                          <input type="file" accept="image/*" disabled={uploading} onChange={(e) => handleTeamPhotoUpload(e, idx)} className="hidden" />
+                        </label>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* 4. PROPHECY & LINEAGE                                     */}
+          {/* ========================================================= */}
+          {activeTab === 'prophecy' && (
+            <div className="space-y-5 animate-fadeIn">
+              <div className="p-4 bg-amber-50/60 rounded-xl border border-amber-200/60 text-amber-900">
+                <h3 className="font-bold text-sm text-[#0F172A]">The Prophecy of H.E. Polo Khen Rinpoche</h3>
+                <p className="text-xs text-amber-800 mt-0.5">
+                  Update the Prophecy card heading, historical narrative, and photo displayed on the About Us page.
+                </p>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Prophecy Section Title</label>
+                <input
+                  type="text"
+                  value={form.about_prophecy_title || ''}
+                  onChange={(e) => handleChange('about_prophecy_title', e.target.value)}
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Prophecy Narrative</label>
+                <textarea
+                  rows={4}
+                  value={form.about_prophecy_body || ''}
+                  onChange={(e) => handleChange('about_prophecy_body', e.target.value)}
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs leading-relaxed"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Prophecy Card Photo</label>
+                <div className="flex gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={form.about_prophecy_image || ''}
+                    onChange={(e) => handleChange('about_prophecy_image', e.target.value)}
+                    className="flex-1 p-2.5 rounded-xl border border-slate-300 text-xs font-mono"
+                  />
+                  <label className="cursor-pointer px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                    <UploadCloud className="w-4 h-4 text-[#D4AF37]" />
+                    <span>{uploading ? 'Uploading...' : 'Upload Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploading}
+                      onChange={(e) => handleImageUpload(e, 'about_prophecy_image')}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                {form.about_prophecy_image && (
+                  <div className="w-40 h-28 rounded-xl overflow-hidden border border-slate-300">
+                    <img src={form.about_prophecy_image} alt="Prophecy Preview" className="w-full h-full object-cover" />
+                  </div>
+                )}
               </div>
             </div>
           )}

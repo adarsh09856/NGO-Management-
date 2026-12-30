@@ -26,6 +26,8 @@ export default function About() {
     about_leader_cta_link: '/contact',
     about_prophecy_title: 'The Prophecy of H.E. Polo Khen Rinpoche',
     about_prophecy_body: 'H.E. Polo Khen Rinpoche Thupten Kunga Gyaltsen (c. 1896–1970) foresaw the Dudul Stupa in Gelephu, southern Bhutan—associated with purifying obstacles and bringing peace, happiness and harmony to Bhutan and the world. Passed down through the late Khenpo Karpo (1934–2017) to Ven. Lama Tshewang Dorje Rinpoche, this prophecy forms the spiritual inspiration behind the Great Stupa Project in Gelephu Mindfulness City, Bhutan.',
+    about_prophecy_image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=80',
+    about_leadership_team_json: '',
     about_statutory_badge: 'Official Accreditation',
     about_statutory_title: 'Statutory Trust & Accountability',
     about_statutory_desc: 'Drodul Phendey Ling Foundation operates in strict accordance with the Religious Organizations Act of the Kingdom of Bhutan. Our accounts are audited annually by certified independent chartered accountants and submitted to statutory regulatory authorities.'
@@ -186,38 +188,81 @@ export default function About() {
           </div>
         </div>
 
-        {/* Foundation Leadership Directory */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-gray-200/70 text-xs">
-          <div className="p-3 rounded-xl bg-white/70 border border-gray-200">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Chairman</p>
-            <p className="font-bold text-[#0F172A] mt-0.5">Khenpo Yonten Phuntsho Rinpoche</p>
-          </div>
-          <div className="p-3 rounded-xl bg-white/70 border border-gray-200">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Secretary</p>
-            <p className="font-bold text-[#0F172A] mt-0.5">Lopon. Dorje Nima</p>
-          </div>
-          <div className="p-3 rounded-xl bg-white/70 border border-gray-200">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Treasurer</p>
-            <p className="font-bold text-[#0F172A] mt-0.5">Lopon. Karma</p>
-          </div>
-          <div className="p-3 rounded-xl bg-white/70 border border-gray-200">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Project Engineer</p>
-            <p className="font-bold text-[#0F172A] mt-0.5">Mr. Jamyang</p>
-          </div>
-        </div>
+        {/* Foundation Leadership Directory (Photo Cards) */}
+        {(() => {
+          const defaultTeam = [
+            { role: 'Chairman', name: 'Khenpo Yonten Phuntsho Rinpoche', photo: '' },
+            { role: 'Secretary', name: 'Lopon. Dorje Nima', photo: '' },
+            { role: 'Treasurer', name: 'Lopon. Karma', photo: '' },
+            { role: 'Project Engineer', name: 'Mr. Jamyang', photo: '' }
+          ];
+          let team = defaultTeam;
+          if (settings.about_leadership_team_json) {
+            try {
+              const parsed = JSON.parse(settings.about_leadership_team_json);
+              if (Array.isArray(parsed) && parsed.length > 0) team = parsed;
+            } catch (_) {}
+          }
+          return (
+            <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4 pt-5 border-t border-gray-200/70">
+              {team.map((member, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-2xl overflow-hidden bg-white border border-[#D4AF37]/25 shadow-sm hover:shadow-md transition-all flex flex-col"
+                >
+                  <div className="h-44 sm:h-48 w-full bg-gradient-to-br from-[#FAF5F0] to-[#F3E7D3] relative overflow-hidden flex items-center justify-center">
+                    {member.photo ? (
+                      <img
+                        src={member.photo}
+                        alt={member.name}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-[#721C24]/40 space-y-1">
+                        <div className="w-14 h-14 rounded-full bg-white/80 border border-[#D4AF37]/40 flex items-center justify-center text-2xl text-[#D4AF37] shadow-inner">
+                          ☸
+                        </div>
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-800/60">
+                          {member.role}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3.5 text-center space-y-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">{member.role}</p>
+                    <p className="font-bold text-xs sm:text-sm text-[#0F172A] leading-snug">{member.name}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
       </div>
 
       {/* 3.5 The Prophecy of H.E. Polo Khen Rinpoche */}
-      <div className="glass-luxury-card rounded-3xl p-8 sm:p-12 border border-[#D4AF37]/30 shadow-xl max-w-5xl mx-auto space-y-4">
-        <div className="flex items-center gap-2">
-          <Compass className="w-5 h-5 text-amber-700" />
-          <h2 className="font-serif-brand font-bold text-xl sm:text-2xl text-[#0F172A]">
-            {settings.about_prophecy_title || 'The Prophecy of H.E. Polo Khen Rinpoche'}
-          </h2>
+      <div className="glass-luxury-card rounded-3xl p-6 sm:p-10 border border-[#D4AF37]/30 shadow-xl max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
+          <div className="md:col-span-5">
+            <div className="rounded-2xl overflow-hidden border-2 border-[#D4AF37]/50 shadow-lg bg-[#0F172A] aspect-[4/3]">
+              <img
+                src={settings.about_prophecy_image || 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=80'}
+                alt={settings.about_prophecy_title || 'The Prophecy of H.E. Polo Khen Rinpoche'}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+          <div className="md:col-span-7 space-y-3">
+            <div className="flex items-center gap-2">
+              <Compass className="w-5 h-5 text-amber-700 flex-shrink-0" />
+              <h2 className="font-serif-brand font-bold text-xl sm:text-2xl text-[#0F172A]">
+                {settings.about_prophecy_title || 'The Prophecy of H.E. Polo Khen Rinpoche'}
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed font-light">
+              {settings.about_prophecy_body || 'H.E. Polo Khen Rinpoche Thupten Kunga Gyaltsen (c. 1896–1970) foresaw the Dudul Stupa in Gelephu, southern Bhutan—associated with purifying obstacles and bringing peace, happiness and harmony to Bhutan and the world. Passed down through the late Khenpo Karpo (1934–2017) to Ven. Lama Tshewang Dorje Rinpoche, this prophecy forms the spiritual inspiration behind the Great Stupa Project in Gelephu Mindfulness City, Bhutan.'}
+            </p>
+          </div>
         </div>
-        <p className="text-xs sm:text-sm text-gray-700 leading-relaxed font-light">
-          {settings.about_prophecy_body || 'H.E. Polo Khen Rinpoche Thupten Kunga Gyaltsen (c. 1896–1970) foresaw the Dudul Stupa in Gelephu, southern Bhutan—associated with purifying obstacles and bringing peace, happiness and harmony to Bhutan and the world. Passed down through the late Khenpo Karpo (1934–2017) to Ven. Lama Tshewang Dorje Rinpoche, this prophecy forms the spiritual inspiration behind the Great Stupa Project in Gelephu Mindfulness City, Bhutan.'}
-        </p>
       </div>
 
       {/* 4. Statutory Recognition & Bhutan Government Registration */}
