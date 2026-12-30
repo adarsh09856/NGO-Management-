@@ -574,40 +574,57 @@ export default function DonationModal({
                     Your entire contribution goes directly toward this specific project.
                   </p>
                 </div>
-                {Array.isArray(projectSubOptions) && projectSubOptions.length > 0 && (
-                  <div className="p-2.5 rounded-xl bg-[#FAF5F0] border border-[#D4AF37]/30 space-y-1.5">
-                    <label className="block text-[10px] font-bold text-[#721C24] uppercase tracking-wider">
-                      Choose Sponsorship Option
-                    </label>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {projectSubOptions.map((opt, idx) => {
-                        const isOptSelected = selectedSubOptionId === (opt.id || idx);
-                        return (
-                          <button
-                            key={opt.id || idx}
-                            type="button"
-                            onClick={() => {
-                              setSelectedSubOptionId(opt.id || idx);
-                              setDonationFor(`${causeTitle} — ${opt.label}`);
-                              setSelectedPreset(Number(opt.amount) || 500);
-                              setCustomAmount('');
-                            }}
-                            className={`p-2 rounded-lg text-left border transition-all cursor-pointer ${
-                              isOptSelected
-                                ? 'bg-gradient-to-r from-[#4A0E17] to-[#721C24] text-white border-[#D4AF37] shadow-sm'
-                                : 'bg-white text-gray-800 border-gray-200 hover:border-[#D4AF37]'
-                            }`}
-                          >
-                            <div className="text-[11px] font-bold leading-tight truncate">{opt.label}</div>
-                            <div className={`text-[10.5px] font-mono font-bold mt-0.5 ${isOptSelected ? 'text-[#D4AF37]' : 'text-[#721C24]'}`}>
-                              {currencySymbol} {Number(opt.amount || 0).toLocaleString()}
-                            </div>
-                          </button>
-                        );
-                      })}
+                {(() => {
+                  const t = String(causeTitle || '').toLowerCase();
+                  const source = Array.isArray(offeringFunds) && offeringFunds.length > 0 ? offeringFunds : DEFAULT_OFFERING_FUNDS;
+                  let matchId = null;
+                  if (t.includes('stupa')) matchId = 'great-stupa-project';
+                  else if (t.includes('shedra') || t.includes('education')) matchId = 'buddhist-education';
+                  else if (t.includes('sangha') || t.includes('food') || t.includes('medical') || t.includes('welfare') || t.includes('meal')) matchId = 'sangha-welfare';
+                  else if (t.includes('statue')) matchId = 'sacred-statue';
+                  else if (t.includes('lamp') || t.includes('butter')) matchId = 'butter-lamp-fund';
+                  const matchedFund = matchId ? source.find((f) => f.id === matchId) : null;
+                  const resolvedProjectSubOptions =
+                    Array.isArray(projectSubOptions) && projectSubOptions.length > 0
+                      ? projectSubOptions
+                      : (Array.isArray(matchedFund?.subOptions) ? matchedFund.subOptions : []);
+
+                  if (resolvedProjectSubOptions.length === 0) return null;
+                  return (
+                    <div className="p-2.5 rounded-xl bg-[#FAF5F0] border border-[#D4AF37]/30 space-y-1.5">
+                      <label className="block text-[10px] font-bold text-[#721C24] uppercase tracking-wider">
+                        Choose Sponsorship Option
+                      </label>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {resolvedProjectSubOptions.map((opt, idx) => {
+                          const isOptSelected = selectedSubOptionId === (opt.id || idx);
+                          return (
+                            <button
+                              key={opt.id || idx}
+                              type="button"
+                              onClick={() => {
+                                setSelectedSubOptionId(opt.id || idx);
+                                setDonationFor(`${causeTitle} — ${opt.label}`);
+                                setSelectedPreset(Number(opt.amount) || 500);
+                                setCustomAmount('');
+                              }}
+                              className={`p-2 rounded-lg text-left border transition-all cursor-pointer ${
+                                isOptSelected
+                                  ? 'bg-gradient-to-r from-[#4A0E17] to-[#721C24] text-white border-[#D4AF37] shadow-sm'
+                                  : 'bg-white text-gray-800 border-gray-200 hover:border-[#D4AF37]'
+                              }`}
+                            >
+                              <div className="text-[11px] font-bold leading-tight truncate">{opt.label}</div>
+                              <div className={`text-[10.5px] font-mono font-bold mt-0.5 ${isOptSelected ? 'text-[#D4AF37]' : 'text-[#721C24]'}`}>
+                                {currencySymbol} {Number(opt.amount || 0).toLocaleString()}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -739,7 +756,7 @@ export default function DonationModal({
               </div>
 
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs pointer-events-none">
                   {currencySymbol}
                 </span>
                 <input
@@ -750,7 +767,7 @@ export default function DonationModal({
                     setCustomAmount(e.target.value);
                     setSelectedPreset(null);
                   }}
-                  className="w-full text-xs pl-8 pr-3 py-2 rounded-xl border border-[#D4AF37]/30 bg-[#FAF5F0]/50 focus:ring-2 focus:ring-[#D4AF37] focus:outline-none font-sans"
+                  className="w-full text-xs pl-11 pr-3 py-2 rounded-xl border border-[#D4AF37]/30 bg-[#FAF5F0]/50 focus:ring-2 focus:ring-[#D4AF37] focus:outline-none font-sans"
                 />
               </div>
             </div>

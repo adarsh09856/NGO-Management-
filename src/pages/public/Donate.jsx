@@ -12,6 +12,7 @@ export default function Donate() {
   const { currency, currencySymbol } = useCurrency();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedCause, setSelectedCause] = useState('Great Druk Wangyel Peace Stupa');
+  const [selectedSubOptions, setSelectedSubOptions] = useState([]);
   const [donateAmount, setDonateAmount] = useState(1000);
   const [frequency, setFrequency] = useState('one_time');
   const [campaigns, setCampaigns] = useState([]);
@@ -109,23 +110,33 @@ export default function Donate() {
   );
 
   const displayCauses = filteredCampaigns.length > 0
-    ? filteredCampaigns.map((c, i) => ({
-        id: c.id,
-        title: c.title,
-        description: c.description,
-        image: c.banner_image || fallbackCauses[i % fallbackCauses.length].image,
-        tag: c.category || 'Monastic Fund',
-        borderClass: 'border-t-amber-500',
-        pillClass: 'glow-pill-gold',
-        target: Number(c.target_amount) || 1000000,
-        raised: Number(c.total_raised_computed) || 0,
-        percent: Math.min(Math.round(((Number(c.total_raised_computed) || 0) / (Number(c.target_amount) || 1000000)) * 100), 100),
-        icon: Landmark
-      }))
+    ? filteredCampaigns.map((c, i) => {
+        let parsedSub = [];
+        if (c.sub_options) {
+          try {
+            parsedSub = typeof c.sub_options === 'string' ? JSON.parse(c.sub_options) : c.sub_options;
+          } catch (_) {}
+        }
+        return {
+          id: c.id,
+          title: c.title,
+          description: c.description,
+          image: c.banner_image || fallbackCauses[i % fallbackCauses.length].image,
+          tag: c.category || 'Monastic Fund',
+          borderClass: 'border-t-amber-500',
+          pillClass: 'glow-pill-gold',
+          target: Number(c.target_amount) || 1000000,
+          raised: Number(c.total_raised_computed) || 0,
+          percent: Math.min(Math.round(((Number(c.total_raised_computed) || 0) / (Number(c.target_amount) || 1000000)) * 100), 100),
+          subOptions: Array.isArray(parsedSub) ? parsedSub : [],
+          icon: Landmark
+        };
+      })
     : fallbackCauses;
 
-  const handleOpenDonate = (causeTitle = 'Great Druk Wangyel Peace Stupa', defaultAmt = 1000) => {
+  const handleOpenDonate = (causeTitle = 'Great Druk Wangyel Peace Stupa', defaultAmt = 1000, subOpts = []) => {
     setSelectedCause(causeTitle);
+    setSelectedSubOptions(Array.isArray(subOpts) ? subOpts : []);
     setDonateAmount(defaultAmt);
     setModalOpen(true);
   };
@@ -242,7 +253,7 @@ export default function Donate() {
 
                 <div className="p-5 pt-0">
                   <button
-                    onClick={() => handleOpenDonate(c.title)}
+                    onClick={() => handleOpenDonate(c.title, 1000, c.subOptions)}
                     className="w-full monastic-maroon-btn py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-sm"
                   >
                     <Heart className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]" />
@@ -366,6 +377,8 @@ export default function Donate() {
           initialAmount={donateAmount}
           initialType={frequency}
           causeTitle={selectedCause}
+          mode="project_only"
+          projectSubOptions={selectedSubOptions}
           onClose={() => setModalOpen(false)}
         />
       )}

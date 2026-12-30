@@ -3,6 +3,7 @@ import { Heart, Plus, Target, Calendar, CheckCircle2, TrendingUp, Edit2, Trash2,
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { useCurrency } from '../../context/CurrencyContext';
+import DEFAULT_OFFERING_FUNDS from '../../constants/offeringFundsDefaults';
 
 export default function Campaigns() {
   const { success, error } = useToast();
@@ -128,6 +129,19 @@ export default function Campaigns() {
       try {
         parsedSub = typeof campaign.sub_options === 'string' ? JSON.parse(campaign.sub_options) : campaign.sub_options;
       } catch (_) {}
+    }
+    if (!Array.isArray(parsedSub) || parsedSub.length === 0) {
+      const t = String(campaign.title || '').toLowerCase();
+      let matchId = null;
+      if (t.includes('stupa')) matchId = 'great-stupa-project';
+      else if (t.includes('shedra') || t.includes('education')) matchId = 'buddhist-education';
+      else if (t.includes('sangha') || t.includes('food') || t.includes('medical') || t.includes('welfare') || t.includes('meal')) matchId = 'sangha-welfare';
+      else if (t.includes('statue')) matchId = 'sacred-statue';
+      else if (t.includes('lamp') || t.includes('butter')) matchId = 'butter-lamp-fund';
+      const found = matchId ? DEFAULT_OFFERING_FUNDS.find((f) => f.id === matchId) : null;
+      if (found?.subOptions?.length) {
+        parsedSub = found.subOptions.map((o) => ({ label: o.label, amount: o.amount, description: o.description || '' }));
+      }
     }
     setEditSubOptions(Array.isArray(parsedSub) ? parsedSub : []);
   };
