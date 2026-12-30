@@ -106,7 +106,7 @@ export default function Home() {
       {/* ========================================================= */}
       {/* 1. CINEMATIC MONASTIC HERO & LUXURY GIVING CAPSULE        */}
       {/* ========================================================= */}
-      <section data-ngo-section="hero" className="relative min-h-[640px] sm:min-h-[720px] bg-gradient-to-b from-[#070A12] via-[#0B0F19] to-[#120508] text-white overflow-hidden py-12 sm:py-20 px-3 xs:px-4 sm:px-8 flex items-center">
+      <section data-ngo-section="hero" className="relative bg-[#070A12] text-white overflow-hidden py-10 sm:py-14 px-3 xs:px-4 sm:px-8 flex items-center">
         {/* Quick Edit Badge for Admin */}
         <SectionEditBadge
           sectionKey="hero"
@@ -115,11 +115,11 @@ export default function Home() {
           position="top-4 right-4 sm:top-6 sm:right-6"
         />
 
-        {/* Background with Live Image Support (Full natural color, zero zoom/cut via object-contain) */}
+        {/* Background with Live Image Support (Full natural color, edge-to-edge, zero black bars) */}
         <img
           src={liveSettings.home_hero_image || 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1920&q=85'}
           alt="Drodul Phendey Ling Hero Banner"
-          className="absolute inset-0 w-full h-full object-contain object-center opacity-90 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-90 pointer-events-none"
         />
         {/* Light left scrim for text contrast while preserving full image clarity */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#070A12]/70 via-[#070A12]/30 to-transparent pointer-events-none" />
