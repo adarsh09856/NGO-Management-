@@ -25,6 +25,7 @@ export default function GalleryManager() {
   const [isFeatured, setIsFeatured] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
 
   useEffect(() => {
     loadGallery();
@@ -96,6 +97,29 @@ export default function GalleryManager() {
       error(err.response?.data?.message || 'Failed to upload media file');
     } finally {
       setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleThumbUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      setUploadingThumb(true);
+      const res = await api.post('/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      if (res.data.success) {
+        setThumbnailUrl(res.data.url);
+        success('Thumbnail image uploaded successfully');
+      }
+    } catch (err) {
+      error(err.response?.data?.message || 'Failed to upload thumbnail');
+    } finally {
+      setUploadingThumb(false);
+      e.target.value = '';
     }
   };
 
@@ -355,17 +379,27 @@ export default function GalleryManager() {
                 )}
               </div>
 
-              {/* Thumbnail URL for videos */}
+              {/* Thumbnail Image (URL or Upload) for videos */}
               {mediaType !== 'image' && (
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Custom Thumbnail URL</label>
-                  <input
-                    type="text"
-                    placeholder="https://images.unsplash.com/..."
-                    value={thumbnailUrl}
-                    onChange={(e) => setThumbnailUrl(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded font-mono text-[11px]"
-                  />
+                <div className="space-y-2">
+                  <label className="block font-semibold text-gray-700">Custom Thumbnail Image (URL or Upload)</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="https://images.unsplash.com/... or /uploads/..."
+                      value={thumbnailUrl}
+                      onChange={(e) => setThumbnailUrl(e.target.value)}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded font-mono text-[11px]"
+                    />
+                    <label className="px-3 py-2 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded cursor-pointer font-bold flex items-center gap-1 flex-shrink-0">
+                      <UploadCloud className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      <span>{uploadingThumb ? 'Uploading...' : 'Upload Image'}</span>
+                      <input type="file" accept="image/*" disabled={uploadingThumb} onChange={handleThumbUpload} className="hidden" />
+                    </label>
+                  </div>
+                  {thumbnailUrl && (
+                    <img src={thumbnailUrl} alt="Thumbnail preview" className="h-24 w-full object-cover rounded border border-gray-200" />
+                  )}
                 </div>
               )}
 

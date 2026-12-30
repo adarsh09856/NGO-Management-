@@ -26,6 +26,7 @@ export default function LearningManager() {
   const [duration, setDuration] = useState('45 mins');
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
 
   useEffect(() => {
     loadMaterials();
@@ -73,7 +74,7 @@ export default function LearningManager() {
 
   // Video File Upload Handler
   const handleVideoUpload = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
 
     const formData = new FormData();
@@ -93,6 +94,32 @@ export default function LearningManager() {
       error(err.response?.data?.message || 'Failed to upload video file');
     } finally {
       setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  // Thumbnail Image Upload Handler
+  const handleThumbnailUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      setUploadingThumb(true);
+      const res = await api.post('/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      if (res.data.success) {
+        setThumbnailUrl(res.data.url);
+        success('Thumbnail image uploaded successfully');
+      }
+    } catch (err) {
+      error(err.response?.data?.message || 'Failed to upload thumbnail image');
+    } finally {
+      setUploadingThumb(false);
+      e.target.value = '';
     }
   };
 
@@ -122,6 +149,7 @@ export default function LearningManager() {
           success('Learning video updated successfully');
           setModalOpen(false);
           loadMaterials();
+          window.dispatchEvent(new CustomEvent('ngo:content-updated'));
         }
       } else {
         const res = await api.post('/learning', payload);
@@ -129,6 +157,7 @@ export default function LearningManager() {
           success('Learning video published successfully');
           setModalOpen(false);
           loadMaterials();
+          window.dispatchEvent(new CustomEvent('ngo:content-updated'));
         }
       }
     } catch (err) {
@@ -360,13 +389,16 @@ export default function LearningManager() {
                 ) : (
                   <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center space-y-2 bg-[#FAF9F5]">
                     <UploadCloud className="w-8 h-8 text-gray-400 mx-auto" />
-                    <p className="text-xs text-gray-600">
-                      {mediaUrl ? `Uploaded: ${mediaUrl}` : 'Upload video file (.mp4, .webm, max 100MB)'}
+                    <p className="text-xs text-gray-600 break-all">
+                      {mediaUrl ? `Uploaded: ${mediaUrl}` : 'Upload video file (.mp4, .webm, max 150MB)'}
                     </p>
                     <label className="inline-block px-4 py-1.5 bg-[#0F172A] text-white rounded cursor-pointer font-bold hover:bg-[#1E293B]">
-                      <span>{uploading ? 'Uploading Video...' : 'Choose File'}</span>
+                      <span>{uploading ? 'Uploading Video...' : mediaUrl ? 'Replace Video File' : 'Choose Video File'}</span>
                       <input type="file" accept="video/*" onChange={handleVideoUpload} className="hidden" />
                     </label>
+                    {mediaUrl && !isEmbeddableVideo(mediaUrl) && (
+                      <video src={mediaUrl} controls className="w-full max-h-36 rounded-lg bg-black mt-2" />
+                    )}
                   </div>
                 )}
               </div>
@@ -408,16 +440,31 @@ export default function LearningManager() {
                 </div>
               </div>
 
-              {/* Thumbnail URL */}
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Thumbnail Image URL</label>
-                <input
-                  type="text"
-                  placeholder="https://images.unsplash.com/..."
-                  value={thumbnailUrl}
-                  onChange={(e) => setThumbnailUrl(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-[#E11D48] focus:outline-none font-mono text-[11px]"
-                />
+              {/* Thumbnail Image (URL or Upload) */}
+              <div className="space-y-2">
+                <label className="block font-semibold text-gray-700">Thumbnail Image (URL or Upload)</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="https://images.unsplash.com/... or /uploads/..."
+                    value={thumbnailUrl}
+                    onChange={(e) => setThumbnailUrl(e.target.value)}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-[#E11D48] focus:outline-none font-mono text-[11px]"
+                  />
+                  <label className="px-3 py-2 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded cursor-pointer font-bold text-gray-700 flex items-center gap-1 flex-shrink-0">
+                    <UploadCloud className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <span>{uploadingThumb ? 'Uploading...' : 'Upload Image'}</span>
+                    <input type="file" accept="image/*" disabled={uploadingThumb} onChange={handleThumbnailUpload} className="hidden" />
+                  </label>
+                </div>
+                {thumbnailUrl && (
+                  <img
+                    src={thumbnailUrl}
+                    alt="Thumbnail preview"
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                    className="h-28 w-full object-cover rounded-lg border border-gray-200"
+                  />
+                )}
               </div>
 
               {/* Description */}
@@ -442,8 +489,8 @@ export default function LearningManager() {
                 </button>
                 <button
                   type="submit"
-                  disabled={saving || uploading}
-                  className="px-5 py-2 bg-[#E11D48] hover:bg-[#1E293B] text-white rounded font-bold uppercase tracking-wider flex items-center space-x-1.5 shadow"
+                  disabled={saving || uploading || uploadingThumb}
+                  className="px-5 py-2 bg-[#E11D48] hover:bg-[#1E293B] text-white rounded font-bold uppercase tracking-wider flex items-center space-x-1.5 shadow disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{saving ? 'Saving...' : editingItem ? 'Update Video' : 'Publish Video'}</span>
